@@ -1,0 +1,6 @@
+FOG 3D Lab - versione online
+1) Metti questi file in UNA cartella: index.html, foglab_costruttore.html, foglab_scafi.html, foglab_aero.html, crediti.html, fog_config.js
+2) Pubblica la cartella (Netlify Drop o GitHub Pages).
+3) Il bot (terminale 3) e ngrok (terminale 1) devono essere accesi.
+4) Apri il sito cosi' una volta sola: https://TUOSITO/index.html?bot=https://TUO-INDIRIZZO.ngrok-free.app
+   Il browser ricorda l'indirizzo. Se ngrok cambia indirizzo, riapri il link con il nuovo.

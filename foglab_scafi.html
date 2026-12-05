@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Foglab Barche</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#050807; --surf:#0b1210; --surf2:#101a17; --line:#1e2f29;
+  --fg:#e8f5ee; --mut:#8fa99e;
+  --green:#00ff00; --green-ink:#021a02; --green-glow:rgba(0,255,0,.28);
+  --orange:#ff6a00; --orange-bg:#220d00; --amber:#ffb27a; --water:#2aa6ff;
+  --f-display:"Chakra Petch","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5;margin:0;
+  padding:16px max(16px,env(safe-area-inset-left,0px)) 32px}
+h2,h3{font-family:var(--f-display);margin:0;letter-spacing:.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.label{font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.panel{background:var(--surf);border:1px solid var(--line);border-radius:6px;min-width:0}
+.panel>.ph{padding:11px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.panel>.ph h2{font-size:17px;font-weight:600}
+.pb{padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.btn{background:var(--surf2);color:var(--fg);border:1px solid var(--line);border-radius:4px;padding:7px 12px;font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;cursor:pointer}
+.btn:hover{border-color:var(--green)}
+.btn.sm{padding:4px 9px;font-size:11.5px}
+.esempi{display:flex;gap:8px;flex-wrap:wrap}
+textarea{width:100%;min-height:64px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 10px;resize:vertical}
+.say{font-size:13.5px;color:#c4d8cf;min-height:20px}
+.say b{color:var(--green)}
+.campo{display:grid;grid-template-columns:130px minmax(0,1fr) 78px;gap:10px;align-items:center}
+.campo label{font-size:13px;color:var(--mut)}
+.campo input[type=range]{width:100%;accent-color:var(--green)}
+.campo input[type=number],.pesi input,select{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:4px 6px;font-family:var(--f-mono);font-size:13px;width:100%}
+select{padding:6px 8px}
+.pesi{display:flex;flex-direction:column;gap:6px}
+.pesi .riga{display:grid;grid-template-columns:minmax(70px,1.4fr) repeat(4,minmax(46px,1fr)) 40px 30px;gap:6px;align-items:center}
+.pesi .riga.t{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.pesi input[type=checkbox]{width:18px;height:18px;accent-color:var(--green);justify-self:center}
+.pesi .x{background:none;border:1px solid var(--line);border-radius:4px;cursor:pointer;height:28px;color:var(--mut)}
+.pesi .x:hover{border-color:var(--orange);color:var(--orange)}
+.tot{font-family:var(--f-mono);font-size:12.5px;color:var(--mut)}
+canvas{width:100%;display:block;background:linear-gradient(180deg,#0a1411,#070d0b);border-radius:4px;border:1px solid var(--line)}
+.verdetto{border:1px solid var(--line);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.verdetto .v{font-family:var(--f-display);font-size:22px;font-weight:700}
+.verdetto.ok{border-color:var(--green);box-shadow:0 0 0 1px var(--green),0 0 22px var(--green-glow)}
+.verdetto.ok .v{color:var(--green)}
+.verdetto.att{border-color:var(--amber)}.verdetto.att .v{color:var(--amber)}
+.verdetto.no{border-color:var(--orange);background:var(--orange-bg)}.verdetto.no .v{color:var(--orange)}
+dl.num{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:13px}
+dl.num dt{color:var(--mut)}dl.num dd{margin:0;font-family:var(--f-mono);text-align:right}
+ul.av{margin:0;padding-left:18px;font-size:13.5px}
+ul.av.ip{color:var(--mut);font-size:12.5px}
+.nota{font-size:12.5px;color:var(--mut)}
+.sl{display:flex;gap:10px;align-items:center}
+.sl input{flex:1;accent-color:var(--green)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section class="panel" aria-label="Descrivi la barca">
+    <div class="ph"><h2>Descrivi la barca</h2><span class="label" id="stato">interprete di prova</span></div>
+    <div class="pb">
+      <div class="esempi" id="esempi" aria-label="Frasi di esempio">
+        <button type="button" class="btn sm" data-esempio="Barca a V lunga 300, larga 80, alta 40 mm, con la batteria da 80 g a poppa, un motore da 60 g a prua e uno scafo che pesa 120 g">Esempio: barca a V</button>
+        <button type="button" class="btn sm" data-esempio="Catamarano 400x180x60 che pesa 300 g in tutto, con la batteria a poppa">Esempio: catamarano</button>
+        <button type="button" class="btn sm" data-esempio="Chiatta con fondo piatto 250x90x35, peso totale 300 g, in acqua di mare">Esempio: chiatta</button>
+      </div>
+      <textarea id="txt" placeholder="Es.: barca a V 300x80x40, pesa 250 g con la batteria a poppa"></textarea>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <button class="btn" id="interpreta" type="button">Interpreta</button>
+        <span class="label">letto da Gemini tramite il bot</span>
+      </div>
+      <div class="say" id="say" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+      <section class="panel" aria-label="Vista dal lato">
+        <div class="ph"><h2>Vista dal lato</h2><span class="label">peso <b style="color:var(--orange)">+</b> &middot; spinta <b style="color:var(--water)">o</b></span></div>
+        <div class="pb"><canvas id="cLato" aria-label="Scafo visto dal lato con la linea dell'acqua"></canvas></div>
+      </section>
+      <section class="panel" aria-label="Sezione e sbandamento">
+        <div class="ph"><h2>Sezione e sbandamento</h2><span class="label" id="gzTxt"></span></div>
+        <div class="pb">
+          <canvas id="cSez" aria-label="Sezione dello scafo inclinata"></canvas>
+          <div class="sl"><span class="label">Inclina</span><input type="range" id="heel" min="0" max="90" step="1" value="0" aria-label="Angolo di sbandamento in gradi"><b class="mono" id="heelV">0&deg;</b></div>
+          <canvas id="cGz" aria-label="Curva del braccio raddrizzante"></canvas>
+          <p class="nota">Sopra lo zero lo scafo si raddrizza da solo; sotto lo zero si capovolge. Il punto sulla curva e' l'inclinazione scelta.</p>
+        </div>
+      </section>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+      <section class="verdetto" id="verdetto" aria-live="polite" aria-label="Esito"></section>
+      <section class="panel" aria-label="Misure dello scafo">
+        <div class="ph"><h2>Scafo</h2><span class="label">in millimetri</span></div>
+        <div class="pb" id="form"></div>
+      </section>
+      <section class="panel" aria-label="Pesi">
+        <div class="ph"><h2>Pesi</h2><span class="label">grammi e posizione</span></div>
+        <div class="pb">
+          <div class="pesi" id="pesi"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <button class="btn sm" id="addPeso" type="button">+ Aggiungi peso</button>
+            <button class="btn sm" id="bilancia" type="button">Bilancia i pesi</button>
+            <span class="tot" id="tot"></span>
+          </div>
+          <p class="say" id="bilMsg" role="status" aria-live="polite"></p>
+          <p class="nota">"Bilancia" sposta in X e Y i pesi non fissi, tutti dello stesso tanto, finche' peso e spinta sono allineati; l'altezza non cambia. Lo scafo e' fisso di base: spunta "Fisso" sui pesi che non vuoi muovere.</p>
+          <p class="nota">X: da &minus;lunghezza/2 (poppa) a +lunghezza/2 (prua). Y: da sinistra a destra. Z: altezza dal fondo. Se lasci vuote le posizioni il peso va al centro.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="panel" aria-label="Stampa 3D">
+    <div class="ph"><h2>Stampa 3D</h2><span class="label">file e peso dello scafo</span></div>
+    <div class="pb">
+      <div class="campo"><label for="spess">Spessore parete</label><input type="range" id="spessR" min="0.8" max="4" step="0.2" value="1.6"><input type="number" id="spess" min="0.8" max="4" step="0.2" value="1.6"></div>
+      <p class="tot" id="stampaTxt"></p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="scarica" type="button">Scarica STL (forma esterna)</button>
+        <button class="btn" id="usaPeso" type="button">Usa questo peso per lo scafo</button>
+      </div>
+      <p class="nota">L'STL e' la forma esterna piena, aperta sopra, con le misure impostate: serve a mostrare lo scafo o a farne un guscio nello slicer. Il peso e' una stima di uno scafo stampato in PLA (1,24 g/cm&sup3;) con parete piena dello spessore scelto, senza riempimento interno.</p>
+    </div>
+  </section>
+
+  <p class="nota">Stima per modelli, giochi e prototipi, con acqua ferma e scafo chiuso. Non sostituisce il calcolo di un progettista navale per barche con persone a bordo. L'acqua dolce pesa 1,000 g/cm&sup3;, quella di mare 1,025.</p>
+</div>
+
+<script src="fog_config.js"></script>
+<script>
+"use strict";
+var BOT_URL=window.FOG_BOT_URL||"http://127.0.0.1:5055",BOT=false;
+
+/* ================= forma dello scafo (stessa logica di scafi.py) ================= */
+function liscio(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
+var PRE={chiatta:{fondo:0,prua:0},v:{fondo:0.55,prua:0.5},catamarano:{fondo:0.6,prua:0.4}};
+function sezioni(L,B,H,fondo,prua,poppa,N,y0){
+  var out=[],i;
+  for(i=0;i<N;i++){
+    var x=-L/2+L*i/(N-1),u=(x+L/2)/L;
+    var wp=poppa+(1-poppa)*liscio(u/0.25);
+    if(u>0.55)wp*=Math.max(0,1-Math.pow((u-0.55)/0.45,1.7));
+    var w=B/2*wp;
+    var zk=prua*0.5*H*Math.pow(Math.max(0,(u-0.5)/0.5),2);
+    var zc=Math.min(zk+fondo*(H-zk)*0.75,H-1e-6);
+    out.push({x:x,P:[[-w+y0,H],[-w+y0,zc],[y0,zk],[w+y0,zc],[w+y0,H]]});
+  }
+  return out;
+}
+function areaPoli(P){var a=0,i,n=P.length;for(i=0;i<n;i++){var q=P[(i+1)%n];a+=P[i][0]*q[1]-q[0]*P[i][1]}return a/2}
+function meshUno(L,B,H,fondo,prua,poppa,N,y0){
+  var S=sezioni(L,B,H,fondo,prua,poppa,N,y0),T=[],i,k;
+  function p3(x,p){return [x,p[0],p[1]]}
+  function add(a,b,c){T.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2])}
+  for(i=0;i<S.length-1;i++){
+    for(k=0;k<5;k++){
+      var k2=(k+1)%5,a=p3(S[i].x,S[i].P[k]),b=p3(S[i].x,S[i].P[k2]),c=p3(S[i+1].x,S[i+1].P[k2]),d=p3(S[i+1].x,S[i+1].P[k]);
+      add(a,b,c);add(a,c,d);
+    }
+  }
+  [[S[0],-1],[S[S.length-1],1]].forEach(function(e){
+    var s=e[0],verso=e[1];
+    if(Math.abs(areaPoli(s.P))<1e-9)return;
+    var cx=0,cy=0;s.P.forEach(function(p){cx+=p[0]/5;cy+=p[1]/5});
+    var c0=[s.x,cx,cy];
+    for(var k=0;k<5;k++){var k2=(k+1)%5;
+      if(verso>0)add(c0,p3(s.x,s.P[k]),p3(s.x,s.P[k2]));else add(c0,p3(s.x,s.P[k2]),p3(s.x,s.P[k]));}
+  });
+  return T;
+}
+function volChiuso(T){var v=0,i;for(i=0;i<T.length;i+=9){var ax=T[i],ay=T[i+1],az=T[i+2],bx=T[i+3],by=T[i+4],bz=T[i+5],cx=T[i+6],cy=T[i+7],cz=T[i+8];
+  v+=ax*(by*cz-bz*cy)-ay*(bx*cz-bz*cx)+az*(bx*cy-by*cx)}return v/6}
+function orienta(T){if(volChiuso(T)>=0)return T;var R=T.slice(),i;for(i=0;i<R.length;i+=9){
+  R[i+3]=T[i+6];R[i+4]=T[i+7];R[i+5]=T[i+8];R[i+6]=T[i+3];R[i+7]=T[i+4];R[i+8]=T[i+5]}return R}
+function creaScafo(s){
+  var fondo=s.fondo==null?PRE[s.tipo].fondo:s.fondo,prua=s.prua==null?PRE[s.tipo].prua:s.prua,poppa=s.poppa==null?0.85:s.poppa,N=40;
+  if(s.tipo==='catamarano'){
+    var bh=s.larghezza*0.22,off=s.larghezza/2-bh/2;
+    return orienta(meshUno(s.lunghezza,bh,s.altezza,fondo,prua,poppa,N,-off)).concat(orienta(meshUno(s.lunghezza,bh,s.altezza,fondo,prua,poppa,N,off)));
+  }
+  return orienta(meshUno(s.lunghezza,s.larghezza,s.altezza,fondo,prua,poppa,N,0));
+}
+
+/* ================= galleggiamento (stessa logica di galleggiamento.py) ================= */
+/* volume e baricentro della parte sotto z = h; i tetraedri si calcolano da un punto del piano, quindi il "coperchio" non serve */
+function volSotto(T,h){
+  var vol=0,mx=0,my=0,mz=0,i;
+  function tet(p,q,r){
+    var ax=p[0],ay=p[1],az=p[2]-h,bx=q[0],by=q[1],bz=q[2]-h,cx=r[0],cy=r[1],cz=r[2]-h;
+    var v=(ax*(by*cz-bz*cy)-ay*(bx*cz-bz*cx)+az*(bx*cy-by*cx))/6;
+    vol+=v;mx+=v*((ax+bx+cx)/4);my+=v*((ay+by+cy)/4);mz+=v*((az+bz+cz)/4+h);
+  }
+  for(i=0;i<T.length;i+=9){
+    var V=[[T[i],T[i+1],T[i+2]],[T[i+3],T[i+4],T[i+5]],[T[i+6],T[i+7],T[i+8]]];
+    var sotto=[V[0][2]<=h,V[1][2]<=h,V[2][2]<=h],ns=(sotto[0]?1:0)+(sotto[1]?1:0)+(sotto[2]?1:0),j;
+    if(ns===3)tet(V[0],V[1],V[2]);
+    else if(ns===1){
+      j=sotto[0]?0:(sotto[1]?1:2);
+      var a=V[j],b=V[(j+1)%3],c=V[(j+2)%3],tb=(h-a[2])/(b[2]-a[2]),tc=(h-a[2])/(c[2]-a[2]);
+      tet(a,[a[0]+tb*(b[0]-a[0]),a[1]+tb*(b[1]-a[1]),a[2]+tb*(b[2]-a[2])],[a[0]+tc*(c[0]-a[0]),a[1]+tc*(c[1]-a[1]),a[2]+tc*(c[2]-a[2])]);
+    } else if(ns===2){
+      j=!sotto[0]?0:(!sotto[1]?1:2);
+      var a2=V[(j+1)%3],b2=V[(j+2)%3],c2=V[j],tac=(h-a2[2])/(c2[2]-a2[2]),tbc=(h-b2[2])/(c2[2]-b2[2]);
+      var pac=[a2[0]+tac*(c2[0]-a2[0]),a2[1]+tac*(c2[1]-a2[1]),a2[2]+tac*(c2[2]-a2[2])],pbc=[b2[0]+tbc*(c2[0]-b2[0]),b2[1]+tbc*(c2[1]-b2[1]),b2[2]+tbc*(c2[2]-b2[2])];
+      tet(a2,b2,pbc);tet(a2,pbc,pac);
+    }
+  }
+  if(Math.abs(vol)<1e-9)return {v:0,c:null};
+  return {v:vol,c:[mx/vol,my/vol,mz/vol]};
+}
+function ruotaT(T,deg){
+  var a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a),R=new Array(T.length),i;
+  for(i=0;i<T.length;i+=3){R[i]=T[i];R[i+1]=T[i+1]*c-T[i+2]*s;R[i+2]=T[i+1]*s+T[i+2]*c}return R}
+function ruotaP(p,deg){var a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return [p[0],p[1]*c-p[2]*s,p[1]*s+p[2]*c]}
+function limitiZ(T){var lo=Infinity,hi=-Infinity,i;for(i=2;i<T.length;i+=3){if(T[i]<lo)lo=T[i];if(T[i]>hi)hi=T[i]}return [lo,hi]}
+function trovaLivello(T,vReq){
+  var z=limitiZ(T),vmax=volSotto(T,z[1]).v;
+  if(vmax<vReq)return {h:null,v:vmax,cb:null};
+  var lo=z[0],hi=z[1],it,mid;
+  for(it=0;it<50;it++){mid=(lo+hi)/2;if(volSotto(T,mid).v<vReq)lo=mid;else hi=mid}
+  var h=(lo+hi)/2,r=volSotto(T,h);return {h:h,v:r.v,cb:r.c};
+}
+function analizza(T,pesi,rho){
+  var lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity],i,k;
+  for(i=0;i<T.length;i+=3)for(k=0;k<3;k++){if(T[i+k]<lo[k])lo[k]=T[i+k];if(T[i+k]>hi[k])hi[k]=T[i+k]}
+  var dim=[hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2]],centro=[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,lo[2]+0.4*dim[2]];
+  var M=0,S=[0,0,0],ipotesi=[];
+  pesi.forEach(function(p){
+    var g=+p.g||0,pos;if(g<=0)return;
+    if(p.x!=null&&p.y!=null&&p.z!=null&&p.x!==''&&p.y!==''&&p.z!=='')pos=[+p.x,+p.y,+p.z];
+    else{pos=centro;ipotesi.push('"'+(p.nome||'peso')+'" non ha una posizione: messo al centro dello scafo.')}
+    M+=g;S[0]+=g*pos[0];S[1]+=g*pos[1];S[2]+=g*pos[2];
+  });
+  var out={dim:dim,peso:M,ipotesi:ipotesi,avvisi:[],giudizio:'',volScafo:volChiuso(T)/1000,rho:rho};
+  if(M<=0){out.vuoto=true;out.giudizio='';return out}
+  var CG=[S[0]/M,S[1]/M,S[2]/M];out.cg=CG;
+  var vReq=M/rho*1000,r=trovaLivello(T,vReq);
+  out.spintaMax=volSotto(T,limitiZ(T)[1]).v/1000*rho;
+  if(r.h===null){
+    out.galleggia=false;out.giudizio='AFFONDA';
+    out.avvisi.push('Anche tutto sommerso lo scafo spinge al massimo '+out.spintaMax.toFixed(0)+' g, ma ne pesa '+M.toFixed(0)+': servono '+(M-out.spintaMax).toFixed(0)+' g in meno oppure uno scafo piu\' grande.');
+    return out;
+  }
+  out.galleggia=true;out.h=r.h;out.cb=r.cb;
+  out.pescaggio=r.h-lo[2];out.bordo=hi[2]-r.h;
+  out.riserva=(out.volScafo*1000-r.v)/r.v*100;
+  var dx=CG[0]-r.cb[0],dy=CG[1]-r.cb[1];out.dx=dx;out.dy=dy;
+  if(Math.abs(dx)>0.05*dim[0])out.avvisi.push('Il peso non e\' sopra la spinta in lunghezza: scarto di '+Math.abs(dx).toFixed(1)+' mm. Lo scafo si inclina di prua o di poppa. Sposta i pesi di circa '+Math.abs(dx).toFixed(1)+' mm verso '+(dx>0?'poppa (X negativo)':'prua (X positivo)')+'.');
+  if(Math.abs(dy)>0.02*dim[1])out.avvisi.push('Il peso non e\' centrato in larghezza: scarto di '+Math.abs(dy).toFixed(1)+' mm. Lo scafo sbanda da una parte. Sposta i pesi di circa '+Math.abs(dy).toFixed(1)+' mm verso '+(dy>0?'sinistra (Y negativo)':'destra (Y positivo)')+'.');
+  if(out.bordo<0.1*dim[2]||out.bordo<5)out.avvisi.push('Bordo libero molto basso ('+out.bordo.toFixed(1)+' mm): le onde entrano con facilita\'.');
+  var curva=[],ang;
+  for(ang=0;ang<=90;ang+=5){
+    var tr=ruotaT(T,ang),cg=ruotaP(CG,ang),q=trovaLivello(tr,vReq);
+    curva.push([ang,q.h===null?null:cg[1]-q.cb[1]]);
+  }
+  out.curva=curva;
+  var gz5=curva[1][1],gm=gz5==null?null:gz5/Math.sin(5*Math.PI/180);out.gm=gm;
+  var val=curva.filter(function(c){return c[1]!=null}),gmax=val.reduce(function(a,c){return c[1]>a[1]?c:a},[0,-Infinity]);
+  out.gzMax=gmax[1];out.angMax=gmax[0];
+  var lim=null;
+  for(i=0;i<val.length-1;i++){if(val[i][1]>0&&val[i+1][1]<=0){lim=val[i][0]+(val[i+1][0]-val[i][0])*val[i][1]/(val[i][1]-val[i+1][1]);break}}
+  out.limite=lim;
+  if(gm==null||gm<=0){out.giudizio='SI RIBALTA';out.avvisi.push('GM negativo o nullo: da dritto lo scafo non e\' stabile e si capovolge. Abbassa i pesi o allarga lo scafo.')}
+  else if(gm<0.05*dim[1]){out.giudizio='POCO STABILE';out.avvisi.push('GM di '+gm.toFixed(1)+' mm, molto piccolo rispetto alla larghezza ('+dim[1].toFixed(0)+' mm): oscilla molto e si capovolge con poco.')}
+  else out.giudizio='GALLEGGIA E STA DRITTO';
+  if(out.giudizio==='GALLEGGIA E STA DRITTO'&&(out.bordo<5||out.riserva<10))out.giudizio='GALLEGGIA A FIL D\'ACQUA';
+  if(lim!=null&&lim<40&&out.giudizio!=='SI RIBALTA')out.avvisi.push('Il limite di stabilita\' e\' basso ('+lim.toFixed(0)+' gradi): oltre quell\'inclinazione si capovolge.');
+  if(out.riserva<30)out.avvisi.push('Riserva di galleggiamento bassa ('+out.riserva.toFixed(0)+'%): se imbarca acqua affonda presto.');
+  return out;
+}
+
+/* ================= stato e pagina ================= */
+var S={tipo:'v',lunghezza:300,larghezza:80,altezza:40,fondo:null,prua:null,poppa:null,acqua:'dolce',
+  pesi:[{nome:'scafo',g:90,x:0,y:0,z:18},{nome:'batteria',g:70,x:-40,y:0,z:10},{nome:'zavorra',g:90,x:20,y:0,z:6}]};
+var CAMPI=[['lunghezza','Lunghezza X',100,600,1],['larghezza','Larghezza Y',40,300,1],['altezza','Altezza Z',15,120,1]];
+var FORMA=[['fondo','Fondo a V (0 = piatto)',0,0.9,0.05],['prua','Prua che sale',0,1,0.05],['poppa','Poppa (larghezza)',0.3,1,0.05]];
+var R=null,T=null,HEEL=0;
+
+function el(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function num(v,d){var x=parseFloat(v);return isFinite(x)?x:d}
+function fmt(x,n){var s=(+x).toFixed(n==null?1:n).replace(/\.0+$/,'').replace('.',',');return s==='-0'?'0':s}
+
+function disegnaForm(){
+  var f=el('form'),h='';
+  h+='<div class="campo"><label for="tipo">Tipo</label><select id="tipo"><option value="chiatta">Chiatta (fondo piatto)</option><option value="v">Monoscafo a V</option><option value="catamarano">Catamarano</option></select><span></span></div>';
+  CAMPI.forEach(function(c){h+=campoHtml(c,S[c[0]])});
+  FORMA.forEach(function(c){var v=S[c[0]]==null?(c[0]==='poppa'?0.85:PRE[S.tipo][c[0]]):S[c[0]];h+=campoHtml(c,v)});
+  h+='<div class="campo"><label for="acqua">Acqua</label><select id="acqua"><option value="dolce">Dolce (1,000)</option><option value="mare">Di mare (1,025)</option></select><span></span></div>';
+  f.innerHTML=h;el('tipo').value=S.tipo;el('acqua').value=S.acqua;
+}
+function campoHtml(c,v){
+  return '<div class="campo"><label for="r_'+c[0]+'">'+c[1]+'</label><input type="range" id="r_'+c[0]+'" data-k="'+c[0]+'" min="'+c[2]+'" max="'+c[3]+'" step="'+c[4]+'" value="'+v+'"><input type="number" id="n_'+c[0]+'" data-k="'+c[0]+'" min="'+c[2]+'" max="'+c[3]+'" step="'+c[4]+'" value="'+v+'"></div>';
+}
+function eFisso(p){return p.fisso!=null?!!p.fisso:/scafo|guscio/i.test(p.nome||'')}
+function disegnaPesi(){
+  var h='<div class="riga t"><span>Nome</span><span>g</span><span>X</span><span>Y</span><span>Z</span><span>Fisso</span><span></span></div>';
+  S.pesi.forEach(function(p,i){
+    function cel(k,ph){return '<input type="number" data-p="'+i+'" data-c="'+k+'" step="any" placeholder="'+ph+'" value="'+(p[k]==null?'':p[k])+'" aria-label="'+k+' del peso '+(i+1)+'">'}
+    h+='<div class="riga"><input type="text" data-p="'+i+'" data-c="nome" value="'+esc(p.nome||'')+'" aria-label="Nome del peso '+(i+1)+'">'+cel('g','g')+cel('x','centro')+cel('y','centro')+cel('z','centro')+'<input type="checkbox" data-p="'+i+'" data-c="fisso"'+(eFisso(p)?' checked':'')+' aria-label="Peso '+(i+1)+' fisso, non spostarlo">'+'<button class="x" type="button" data-del="'+i+'" aria-label="Togli il peso '+(i+1)+'">&times;</button></div>';
+  });
+  el('pesi').innerHTML=h;
+}
+
+function ricalcola(){
+  /* valori vuoti nel forma = predefiniti del tipo */
+  var sc={tipo:S.tipo,lunghezza:S.lunghezza,larghezza:S.larghezza,altezza:S.altezza,fondo:S.fondo,prua:S.prua,poppa:S.poppa};
+  T=creaScafo(sc);
+  var rho=S.acqua==='mare'?1.025:1.0;
+  R=analizza(T,S.pesi,rho);
+  mostra();
+}
+function mostra(){
+  stampaTesto();
+  var v=el('verdetto'),h='';
+  var cl=!R.giudizio?'':(R.giudizio==='GALLEGGIA E STA DRITTO'?'ok':(R.giudizio==='SI RIBALTA'||R.giudizio==='AFFONDA'?'no':'att'));
+  v.className='verdetto '+cl;
+  if(R.vuoto){v.innerHTML='<span class="label">Esito</span><div class="v">Metti almeno un peso</div><p class="nota">Scrivi quanto pesa la barca, in grammi, nella tabella dei pesi.</p>';disegna();el('tot').textContent='';return}
+  h+='<span class="label">Esito</span><div class="v">'+esc(R.giudizio)+'</div><dl class="num">';
+  h+='<dt>Peso totale</dt><dd>'+fmt(R.peso,0)+' g</dd>';
+  h+='<dt>Spinta massima</dt><dd>'+fmt(R.spintaMax,0)+' g</dd>';
+  if(R.galleggia){
+    h+='<dt>Pescaggio</dt><dd>'+fmt(R.pescaggio)+' mm</dd><dt>Bordo libero</dt><dd>'+fmt(R.bordo)+' mm</dd>';
+    h+='<dt>Riserva di galleggiamento</dt><dd>'+fmt(R.riserva,0)+'%</dd>';
+    h+='<dt>Scarto peso&ndash;spinta</dt><dd>'+fmt(R.dx)+' mm lungo, '+fmt(R.dy)+' mm largo</dd>';
+    h+='<dt>GM (stabilit&agrave; iniziale)</dt><dd>'+(R.gm==null?'-':fmt(R.gm)+' mm')+'</dd>';
+    h+='<dt>Limite di stabilit&agrave;</dt><dd>'+(R.limite==null?'oltre 90&deg;':fmt(R.limite,0)+'&deg;')+'</dd>';
+  }
+  h+='</dl>';
+  if(R.avvisi.length)h+='<ul class="av">'+R.avvisi.map(function(a){return '<li>'+esc(a)+'</li>'}).join('')+'</ul>';
+  if(R.ipotesi.length)h+='<ul class="av ip">'+R.ipotesi.map(function(a){return '<li>'+esc(a)+'</li>'}).join('')+'</ul>';
+  v.innerHTML=h;
+  el('tot').textContent='Peso '+fmt(R.peso,0)+' g · spinta massima '+fmt(R.spintaMax,0)+' g · consigliato fino a circa '+fmt(R.spintaMax/2,0)+' g';
+  el('gzTxt').textContent=R.galleggia&&R.gzMax!=null?('braccio massimo '+fmt(R.gzMax)+' mm a '+R.angMax+'°'):'';
+  disegna();
+}
+
+/* ---------- disegni ---------- */
+function prepara(cv,altezzaRel){
+  var dpr=window.devicePixelRatio||1,w=cv.clientWidth||600,h=Math.round(w*altezzaRel);
+  cv.style.height=h+'px';cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+  var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+  return {c:c,w:w,h:h};
+}
+function ZERO(c,x,y,r,col){c.strokeStyle=col;c.lineWidth=2;c.beginPath();c.moveTo(x-r,y);c.lineTo(x+r,y);c.moveTo(x,y-r);c.lineTo(x,y+r);c.stroke()}
+function disegna(){disegnaLato();disegnaSezione();disegnaGz()}
+function disegnaLato(){
+  var o=prepara(el('cLato'),0.42),c=o.c,L=S.lunghezza,H=S.altezza;
+  var sc=Math.min((o.w-40)/L,(o.h-30)/(H*1.9)),ox=o.w/2,oz=o.h-22-H*0.35*sc;
+  function X(x){return ox+x*sc}function Z(z){return oz-z*sc}
+  var h=(R&&R.galleggia)?R.h:null;
+  if(h!=null){c.fillStyle='rgba(42,166,255,.18)';c.fillRect(0,Z(h),o.w,o.h-Z(h));c.strokeStyle='#2aa6ff';c.lineWidth=1.5;c.beginPath();c.moveTo(0,Z(h));c.lineTo(o.w,Z(h));c.stroke()}
+  var Ssz=sezioni(S.lunghezza,S.larghezza,S.altezza,S.fondo==null?PRE[S.tipo].fondo:S.fondo,S.prua==null?PRE[S.tipo].prua:S.prua,S.poppa==null?0.85:S.poppa,40,0);
+  c.beginPath();c.moveTo(X(Ssz[0].x),Z(H));
+  Ssz.forEach(function(s){c.lineTo(X(s.x),Z(s.P[2][1]))});
+  c.lineTo(X(Ssz[Ssz.length-1].x),Z(H));c.closePath();
+  c.fillStyle='rgba(0,255,0,.14)';c.fill();c.strokeStyle='#00ff00';c.lineWidth=1.6;c.stroke();
+  c.strokeStyle='rgba(255,255,255,.12)';c.setLineDash([4,4]);c.beginPath();c.moveTo(X(-L/2),Z(0));c.lineTo(X(L/2),Z(0));c.stroke();c.setLineDash([]);
+  if(R&&R.galleggia){
+    ZERO(c,X(R.cg[0]),Z(R.cg[2]),7,'#ff6a00');
+    c.strokeStyle='#2aa6ff';c.lineWidth=2;c.beginPath();c.arc(X(R.cb[0]),Z(R.cb[2]),6,0,6.2832);c.stroke();
+    c.fillStyle='#8fa99e';c.font='11px IBM Plex Mono, monospace';c.fillText('poppa',8,14);c.textAlign='right';c.fillText('prua',o.w-8,14);c.textAlign='left';
+  }
+}
+function disegnaSezione(){
+  var o=prepara(el('cSez'),0.62),c=o.c,B=S.larghezza,H=S.altezza;
+  var sc=Math.min((o.w-30)/(B*1.5),(o.h-20)/(H*2.6)),ox=o.w/2,oz=o.h*0.58;
+  function X(y){return ox+y*sc}function Z(z){return oz-z*sc}
+  var fondo=S.fondo==null?PRE[S.tipo].fondo:S.fondo,prua=S.prua==null?PRE[S.tipo].prua:S.prua,poppa=S.poppa==null?0.85:S.poppa;
+  var polis=[];
+  if(S.tipo==='catamarano'){var bh=B*0.22,off=B/2-bh/2;polis.push(sezioni(S.lunghezza,bh,H,fondo,prua,poppa,40,-off)[20].P,sezioni(S.lunghezza,bh,H,fondo,prua,poppa,40,off)[20].P)}
+  else polis.push(sezioni(S.lunghezza,B,H,fondo,prua,poppa,40,0)[20].P);
+  var rot=function(p){var q=ruotaP([0,p[0],p[1]],HEEL);return [q[1],q[2]]};
+  /* acqua a quell'inclinazione */
+  var hw=null,cb=null,cg=null;
+  if(R&&R.galleggia){
+    var tr=ruotaT(T,HEEL),q=trovaLivello(tr,R.peso/R.rho*1000);
+    if(q.h!=null){hw=q.h;cb=q.cb;cg=ruotaP(R.cg,HEEL)}
+  }
+  if(hw!=null){c.fillStyle='rgba(42,166,255,.18)';c.fillRect(0,Z(hw),o.w,o.h-Z(hw));c.strokeStyle='#2aa6ff';c.lineWidth=1.5;c.beginPath();c.moveTo(0,Z(hw));c.lineTo(o.w,Z(hw));c.stroke()}
+  polis.forEach(function(P){
+    c.beginPath();P.map(rot).forEach(function(p,i){if(i)c.lineTo(X(p[0]),Z(p[1]));else c.moveTo(X(p[0]),Z(p[1]))});c.closePath();
+    c.fillStyle='rgba(0,255,0,.14)';c.fill();c.strokeStyle='#00ff00';c.lineWidth=1.6;c.stroke();
+  });
+  if(cg&&cb){
+    ZERO(c,X(cg[1]),Z(cg[2]),7,'#ff6a00');
+    c.strokeStyle='#2aa6ff';c.lineWidth=2;c.beginPath();c.arc(X(cb[1]),Z(cb[2]),6,0,6.2832);c.stroke();
+    var gz=cg[1]-cb[1];
+    c.strokeStyle='#ffb27a';c.lineWidth=1.5;c.setLineDash([3,3]);c.beginPath();c.moveTo(X(cg[1]),Z(cg[2]));c.lineTo(X(cb[1]),Z(cg[2]));c.stroke();c.setLineDash([]);
+    c.fillStyle='#ffb27a';c.font='11px IBM Plex Mono, monospace';c.fillText((gz>=0?'si raddrizza ':'si capovolge ')+fmt(Math.abs(gz))+' mm',8,16);
+  }
+}
+function disegnaGz(){
+  var o=prepara(el('cGz'),0.4),c=o.c,pad={l:36,r:10,t:12,b:22};
+  c.fillStyle='#8fa99e';c.font='10.5px IBM Plex Mono, monospace';
+  if(!R||!R.curva){c.fillText('Nessuna curva: lo scafo non galleggia.',10,24);return}
+  var val=R.curva.filter(function(q){return q[1]!=null}),mx=Math.max.apply(0,val.map(function(q){return q[1]}).concat([1])),mn=Math.min.apply(0,val.map(function(q){return q[1]}).concat([-1]));
+  function X(a){return pad.l+(o.w-pad.l-pad.r)*a/90}function Y(g){return pad.t+(o.h-pad.t-pad.b)*(1-(g-mn)/(mx-mn))}
+  c.strokeStyle='#1e2f29';c.lineWidth=1;
+  [0,15,30,45,60,75,90].forEach(function(a){c.beginPath();c.moveTo(X(a),pad.t);c.lineTo(X(a),o.h-pad.b);c.stroke();c.fillText(a+'°',X(a)-8,o.h-6)});
+  c.strokeStyle='#8fa99e';c.beginPath();c.moveTo(pad.l,Y(0));c.lineTo(o.w-pad.r,Y(0));c.stroke();
+  c.fillText('mm',2,Y(0)+4);
+  c.strokeStyle='#00ff00';c.lineWidth=2;c.beginPath();val.forEach(function(q,i){if(i)c.lineTo(X(q[0]),Y(q[1]));else c.moveTo(X(q[0]),Y(q[1]))});c.stroke();
+  /* punto all'inclinazione scelta */
+  var g=null;R.curva.forEach(function(q,i){if(q[0]<=HEEL&&R.curva[i+1]&&q[1]!=null&&R.curva[i+1][1]!=null){var t=(HEEL-q[0])/(R.curva[i+1][0]-q[0]);g=q[1]+t*(R.curva[i+1][1]-q[1])}});
+  if(HEEL===90){var u=R.curva[R.curva.length-1][1];if(u!=null)g=u}
+  if(g!=null){c.fillStyle='#ff6a00';c.beginPath();c.arc(X(HEEL),Y(g),5,0,6.2832);c.fill()}
+}
+
+/* ---------- interprete locale (se il bot non c'e') ---------- */
+function leggiLocale(t){
+  t=t.toLowerCase().replace(/(\d),(\d)/g,'$1.$2');
+  var tipo=/catamaran/.test(t)?'catamarano':(/chiatta|barcone|zattera|fondo piatto/.test(t)?'chiatta':'v');
+  var k=/\bcm\b|centimetri/.test(t)&&!/\bmm\b/.test(t)?10:1,L,B,H;
+  var m=t.match(/(\d+(?:\.\d+)?)\s*(?:x|\u00d7|per)\s*(\d+(?:\.\d+)?)\s*(?:x|\u00d7|per)\s*(\d+(?:\.\d+)?)/);
+  if(m){L=+m[1];B=+m[2];H=+m[3]}
+  else{
+    function mis(re){var q=t.match(re);return q?+q[1]:null}
+    L=mis(/lung\w*\s*(?:di\s*)?(\d+(?:\.\d+)?)/);B=mis(/larg\w*\s*(?:di\s*)?(\d+(?:\.\d+)?)/);H=mis(/alt\w*\s*(?:di\s*)?(\d+(?:\.\d+)?)/);
+  }
+  if(!L||!B||!H)return null;
+  var s={tipo:tipo,lunghezza:L*k,larghezza:B*k,altezza:H*k,acqua:/mare|salat/.test(t)?'mare':'dolce',pesi:[]};
+  var re=/(?:(?:^|[\s,;])([a-z\u00e0-\u00f9]\w*)\s+(?:da|di|che pesa|pesa)\s+|pes\w*\s+(?:totale\s+)?(?:di\s+)?)?(\d+(?:\.\d+)?)\s*(kg|g\b|gr\b|grammi)/g,q;
+  while((q=re.exec(t))){
+    var g=+q[2]*(q[3]==='kg'?1000:1),nome=(q[1]&&!/^(che|e|con|un|uno|una)$/.test(q[1]))?q[1]:'peso',dopo=t.slice(re.lastIndex,re.lastIndex+22),p={nome:nome,g:g};
+    if(/poppa/.test(dopo)){p.x=-0.3*s.lunghezza;p.y=0;p.z=0.3*s.altezza}
+    else if(/prua/.test(dopo)){p.x=0.3*s.lunghezza;p.y=0;p.z=0.3*s.altezza}
+    s.pesi.push(p);
+  }
+  return s;
+}
+function applica(sc,msg){
+  S.tipo=sc.tipo;S.lunghezza=sc.lunghezza;S.larghezza=sc.larghezza;S.altezza=sc.altezza;
+  S.fondo=sc.fondo==null?null:sc.fondo;S.prua=sc.prua==null?null:sc.prua;S.poppa=sc.poppa==null?null:sc.poppa;
+  S.acqua=sc.acqua==='mare'?'mare':'dolce';
+  if(sc.pesi&&sc.pesi.length)S.pesi=sc.pesi.map(function(p){return {nome:p.nome||'peso',g:p.g,x:p.x==null?null:p.x,y:p.y==null?null:p.y,z:p.z==null?null:p.z}});
+  HEEL=0;el('heel').value=0;el('heelV').innerHTML='0&deg;';
+  disegnaForm();disegnaPesi();ricalcola();avvisaAltezza();
+  if(msg)el('say').innerHTML=msg;
+}
+function interpreta(){
+  var txt=el('txt').value.trim(),say=el('say');
+  if(!txt){say.textContent='Scrivi come e\' la barca, per esempio: barca a V 300x80x40, pesa 250 g con la batteria a poppa.';return}
+  function locale(){
+    var s=leggiLocale(txt);
+    if(!s){say.innerHTML='<b>Non ho capito le misure.</b> Scrivi per esempio "barca a V 300x80x40, pesa 250 g".';return}
+    applica(s,'<b>HO CAPITO:</b> '+esc(s.tipo)+' '+s.lunghezza+'x'+s.larghezza+'x'+s.altezza+' mm'+(s.pesi.length?', '+s.pesi.length+' pesi, '+s.pesi.reduce(function(n,p){return n+p.g},0)+' g in tutto':'. Metti i pesi nella tabella.'));
+  }
+  say.textContent='Sto leggendo la descrizione...';
+  fetch(BOT_URL+'/api/scafo_testo',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({testo:txt})})
+    .then(function(r){return r.json()}).then(function(j){
+      BOT=true;stato();
+      if(j.esito==='approvata'&&j.scafo){applicaDaBot(j)}
+      else if(j.esito==='non_disponibile'||!j.esito)locale();
+      else say.innerHTML='<b>Non posso farlo così:</b> '+esc((j.motivi||[]).join(' '));
+    }).catch(function(){BOT=false;stato();locale()});
+}
+function applicaDaBot(j){
+  var m='<b>HO CAPITO (Gemini):</b> '+esc(j.riassunto||'');
+  if(j.assunzioni&&j.assunzioni.length)m+='<br>Assunzioni: '+esc(j.assunzioni.join('; '));
+  if(j.mancano&&j.mancano.length)m+='<br><b>Mi manca:</b> '+esc(j.mancano.join('; '));
+  applica(j.scafo,m);
+}
+function stato(){el('stato').textContent=BOT?'Collegato al bot (Gemini)':'interprete di prova'}
+var PB=null;
+function provaBot(){
+  PB=fetch(BOT_URL+'/api/salute').then(function(r){return r.json()}).then(function(j){BOT=!!(j&&j.ok&&j.ai);stato()}).catch(function(){BOT=false;stato()});
+}
+
+/* ---------- bilanciamento ---------- */
+function bilancia(){
+  var msg=el('bilMsg');
+  if(!R||!R.galleggia){msg.innerHTML='<b>Non posso bilanciare:</b> lo scafo non galleggia. Togli peso o ingrandisci lo scafo.';return}
+  var mob=S.pesi.filter(function(p){return (+p.g)>0&&!eFisso(p)}),Mm=mob.reduce(function(n,p){return n+(+p.g)},0);
+  if(!mob.length){msg.innerHTML='<b>Tutti i pesi sono fissi.</b> Togli la spunta "Fisso" ad almeno uno (batteria, zavorra...).';return}
+  if(Math.abs(R.dx)<0.5&&Math.abs(R.dy)<0.5){msg.innerHTML='<b>Gia\' bilanciato:</b> peso e spinta sono allineati (scarto '+fmt(R.dx)+' mm lungo, '+fmt(R.dy)+' mm largo).';return}
+  var cx=0,cy=0,cz=0.4*S.altezza;
+  mob.forEach(function(p){if(p.x==null||p.y==null||p.z==null){p.x=cx;p.y=cy;p.z=cz}});
+  var dX=-R.dx*R.peso/Mm,dY=-R.dy*R.peso/Mm,limX=0.45*S.lunghezza,limY=0.45*S.larghezza,tagliato=false;
+  mob.forEach(function(p){
+    var nx=+p.x+dX,ny=+p.y+dY;
+    if(Math.abs(nx)>limX){nx=Math.sign(nx)*limX;tagliato=true}
+    if(Math.abs(ny)>limY){ny=Math.sign(ny)*limY;tagliato=true}
+    p.x=Math.round(nx*10)/10;p.y=Math.round(ny*10)/10;
+  });
+  var nomi=mob.map(function(p){return p.nome||'peso'}).join(', ');
+  disegnaPesi();ricalcola();
+  var ok=Math.abs(R.dx)<1.5&&Math.abs(R.dy)<1.5;
+  msg.innerHTML='<b>'+(ok?'Bilanciato.':'Bilanciato solo in parte.')+'</b> Ho spostato '+esc(nomi)+' di '+fmt(dX)+' mm in X e '+fmt(dY)+' mm in Y. Scarto rimasto: '+fmt(R.dx)+' mm lungo, '+fmt(R.dy)+' mm largo.'+(tagliato&&!ok?' I pesi sono arrivati ai bordi dello scafo: non bastano a compensare, sposta anche i pesi fissi o cambia la forma.':'');
+}
+
+/* ---------- stampa 3D ---------- */
+function areaScafo(){
+  var a=0,i;
+  for(i=0;i<T.length;i+=9){
+    var ux=T[i+3]-T[i],uy=T[i+4]-T[i+1],uz=T[i+5]-T[i+2],vx=T[i+6]-T[i],vy=T[i+7]-T[i+1],vz=T[i+8]-T[i+2];
+    var cx=uy*vz-uz*vy,cy=uz*vx-ux*vz,cz=ux*vy-uy*vx;a+=0.5*Math.sqrt(cx*cx+cy*cy+cz*cz);
+  }
+  return a;
+}
+function pesoGuscio(){var t=num(el('spess').value,1.6);return areaScafo()*t/1000*1.24}
+function stampaTesto(){
+  el('stampaTxt').textContent='Peso stimato dello scafo stampato: '+fmt(pesoGuscio(),0)+' g · superficie '+fmt(areaScafo()/100,0)+' cm²';
+}
+function scaricaStl(){
+  var n=T.length/9,buf=new ArrayBuffer(84+n*50),dv=new DataView(buf),i,o=84,k;
+  var h='FOG Foglab scafo';for(i=0;i<h.length;i++)dv.setUint8(i,h.charCodeAt(i));
+  dv.setUint32(80,n,true);
+  for(i=0;i<T.length;i+=9){
+    var ux=T[i+3]-T[i],uy=T[i+4]-T[i+1],uz=T[i+5]-T[i+2],vx=T[i+6]-T[i],vy=T[i+7]-T[i+1],vz=T[i+8]-T[i+2];
+    var nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,l=Math.sqrt(nx*nx+ny*ny+nz*nz)||1;
+    dv.setFloat32(o,nx/l,true);dv.setFloat32(o+4,ny/l,true);dv.setFloat32(o+8,nz/l,true);o+=12;
+    for(k=0;k<9;k++){dv.setFloat32(o,T[i+k],true);o+=4}
+    o+=2;
+  }
+  var nome='scafo_'+S.tipo+'_'+Math.round(S.lunghezza)+'x'+Math.round(S.larghezza)+'x'+Math.round(S.altezza)+'.stl';
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'model/stl'}));a.download=nome;
+  document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
+}
+function usaPesoGuscio(){
+  var g=Math.round(pesoGuscio()),p=null;
+  S.pesi.forEach(function(q){if(!p&&/scafo|guscio/i.test(q.nome||''))p=q});
+  if(p)p.g=g;else S.pesi.unshift({nome:'scafo',g:g,x:null,y:null,z:null});
+  disegnaPesi();ricalcola();
+}
+
+/* ---------- eventi ---------- */
+var tmr=null;
+function dopo(){clearTimeout(tmr);tmr=setTimeout(ricalcola,60)}
+el('form').addEventListener('input',function(ev){
+  var t=ev.target,k=t.getAttribute('data-k');
+  if(t.id==='tipo'){S.tipo=t.value;S.fondo=null;S.prua=null;disegnaForm();dopo();return}
+  if(t.id==='acqua'){S.acqua=t.value;dopo();return}
+  if(!k)return;
+  var v=num(t.value,0);S[k]=v;
+  var pair=el((t.type==='range'?'n_':'r_')+k);if(pair)pair.value=t.value;
+  dopo();
+});
+el('pesi').addEventListener('input',function(ev){
+  var t=ev.target,i=t.getAttribute('data-p'),c=t.getAttribute('data-c');if(i==null)return;
+  if(c==='fisso'){S.pesi[+i].fisso=t.checked;return}
+  S.pesi[+i][c]=(c==='nome')?t.value:(t.value===''?null:num(t.value,0));dopo();
+});
+el('pesi').addEventListener('click',function(ev){
+  var b=ev.target.closest('[data-del]');if(!b)return;
+  S.pesi.splice(+b.getAttribute('data-del'),1);disegnaPesi();ricalcola();avvisaAltezza();
+});
+el('addPeso').addEventListener('click',function(){S.pesi.push({nome:'peso',g:20,x:null,y:null,z:null});disegnaPesi();avvisaAltezza()});
+el('heel').addEventListener('input',function(){HEEL=+this.value;el('heelV').innerHTML=HEEL+'&deg;';disegnaSezione();disegnaGz()});
+el('interpreta').addEventListener('click',interpreta);
+el('scarica').addEventListener('click',scaricaStl);
+el('bilancia').addEventListener('click',bilancia);
+el('usaPeso').addEventListener('click',usaPesoGuscio);
+el('spessR').addEventListener('input',function(){el('spess').value=this.value;stampaTesto()});
+el('spess').addEventListener('input',function(){el('spessR').value=this.value;stampaTesto()});
+el('esempi').addEventListener('click',function(ev){var b=ev.target.closest('button[data-esempio]');if(b)el('txt').value=b.getAttribute('data-esempio')});
+window.addEventListener('resize',function(){disegna();avvisaAltezza()});
+
+/* dialogo con la pagina Foglab 3D che contiene questa pagina in un riquadro */
+window.addEventListener('message',function(ev){
+  var m=ev.data;
+  if(m&&m.fog==='testo'&&typeof m.testo==='string'){el('txt').value=m.testo;(PB||Promise.resolve()).then(interpreta);return}
+  if(!m||m.fog!=='scafo'||!m.scafo)return;
+  applicaDaBot({scafo:m.scafo,riassunto:m.riassunto,assunzioni:m.assunzioni,mancano:m.mancano});
+  try{parent.postMessage({fog:'scafo_caricato'},'*')}catch(x){}
+});
+function avvisaAltezza(){try{if(parent!==window)parent.postMessage({fog:'altezza',h:document.documentElement.scrollHeight},'*')}catch(x){}}
+
+/* ---------- avvio ---------- */
+disegnaForm();disegnaPesi();ricalcola();provaBot();
+try{parent.postMessage({fog:'pronto'},'*');if(window.ResizeObserver)new ResizeObserver(avvisaAltezza).observe(document.body);avvisaAltezza()}catch(x){}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){disegna();avvisaAltezza()});
+window.__scafi={S:S,analizza:analizza,creaScafo:creaScafo,ricalcola:ricalcola,applica:applica,get R(){return R},get T(){return T},leggiLocale:leggiLocale,volSotto:volSotto};
+</script>
+</body>
+</html>

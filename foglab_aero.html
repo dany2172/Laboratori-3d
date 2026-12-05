@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Foglab Ali e travi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#050807; --surf:#0b1210; --surf2:#101a17; --line:#1e2f29;
+  --fg:#e8f5ee; --mut:#8fa99e;
+  --green:#00ff00; --green-glow:rgba(0,255,0,.28);
+  --orange:#ff6a00; --orange-bg:#220d00; --amber:#ffb27a; --water:#2aa6ff;
+  --f-display:"Chakra Petch","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5;margin:0;padding:16px max(16px,env(safe-area-inset-left,0px)) 32px}
+h2,h3{font-family:var(--f-display);margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.label{font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.panel{background:var(--surf);border:1px solid var(--line);border-radius:6px;min-width:0}
+.panel>.ph{padding:11px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.panel>.ph h2{font-size:17px;font-weight:600}
+.pb{padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(300px,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.btn{background:var(--surf2);border:1px solid var(--line);border-radius:4px;padding:7px 12px;font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;cursor:pointer}
+.btn:hover{border-color:var(--green)}
+.btn.sm{padding:4px 9px;font-size:11.5px}
+.esempi{display:flex;gap:8px;flex-wrap:wrap}
+textarea{width:100%;min-height:64px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 10px;resize:vertical}
+.say{font-size:13.5px;color:#c4d8cf;min-height:20px;margin:0}
+.say b{color:var(--green)}
+.tabs{display:flex;gap:8px}
+.tabs button{background:var(--surf);border:1px solid var(--line);border-radius:6px 6px 0 0;padding:8px 16px;font-family:var(--f-display);font-weight:600;cursor:pointer}
+.tabs button[aria-selected=true]{border-color:var(--green);color:var(--green);box-shadow:0 0 0 1px var(--green)}
+.campo{display:grid;grid-template-columns:140px minmax(0,1fr) 84px;gap:10px;align-items:center}
+.campo label{font-size:13px;color:var(--mut)}
+.campo input[type=range]{width:100%;accent-color:var(--green)}
+input[type=number],input[type=text],select{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:4px 6px;font-family:var(--f-mono);font-size:13px;width:100%}
+select{padding:6px 8px}
+canvas{width:100%;display:block;background:linear-gradient(180deg,#0a1411,#070d0b);border-radius:4px;border:1px solid var(--line)}
+.verdetto{border:1px solid var(--line);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.verdetto .v{font-family:var(--f-display);font-size:22px;font-weight:700}
+.verdetto.ok{border-color:var(--green);box-shadow:0 0 0 1px var(--green),0 0 22px var(--green-glow)}.verdetto.ok .v{color:var(--green)}
+.verdetto.att{border-color:var(--amber)}.verdetto.att .v{color:var(--amber)}
+.verdetto.no{border-color:var(--orange);background:var(--orange-bg)}.verdetto.no .v{color:var(--orange)}
+dl.num{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:13px}
+dl.num dt{color:var(--mut)}dl.num dd{margin:0;font-family:var(--f-mono);text-align:right}
+ul.av{margin:0;padding-left:18px;font-size:13.5px}
+.nota{font-size:12.5px;color:var(--mut);margin:0}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);font-weight:500}
+th:first-child,td:first-child{text-align:left}
+td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;font-family:var(--f-mono);white-space:nowrap}
+td:first-child{font-family:var(--f-body);display:flex;gap:8px;align-items:center}
+tr.mig td{background:rgba(0,255,0,.07)}
+tr.mig td:first-child{color:var(--green)}
+.es-ok{color:var(--green)}.es-no{color:var(--orange)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section class="panel" aria-label="Descrivi">
+    <div class="ph"><h2>Descrivi l'ala o la trave</h2><span class="label" id="stato">interprete di prova</span></div>
+    <div class="pb">
+      <div class="esempi" id="esempi">
+        <button type="button" class="btn sm" data-esempio="ala NACA 2412 corda 120 mm apertura 600 mm velocita 10 m/s angolo 4 gradi peso da sostenere 300 g">Esempio: ala</button>
+        <button type="button" class="btn sm" data-esempio="trave lunga 300 mm in PLA, mensola, carico 1 kg, ingombro 20x30 mm, parete 2 mm">Esempio: mensola</button>
+        <button type="button" class="btn sm" data-esempio="trave appoggiata lunga 400 mm in alluminio, carico 5 kg al centro, ingombro 25x40 mm, parete 2 mm">Esempio: trave appoggiata</button>
+      </div>
+      <textarea id="txt" placeholder="Es.: ala NACA 2412 corda 120 apertura 600 velocita 10 m/s   oppure   trave lunga 300 in PLA, carico 1 kg"></textarea>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" id="interpreta" type="button">Interpreta</button><span class="label">legge misure e carichi scritti a parole</span></div>
+      <p class="say" id="say" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="Cosa calcolare">
+    <button type="button" role="tab" id="tAla" aria-selected="true" data-sez="ala">Ala</button>
+    <button type="button" role="tab" id="tTrave" aria-selected="false" data-sez="trave">Trave</button>
+  </div>
+
+  <!-- ================= ALA ================= -->
+  <div id="sAla" class="grid">
+    <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+      <section class="panel"><div class="ph"><h2>Profilo</h2><span class="label" id="nacaTxt"></span></div><div class="pb"><canvas id="cProfilo" aria-label="Profilo alare visto di lato"></canvas></div></section>
+      <section class="panel"><div class="ph"><h2>Stampa 3D</h2><span class="label">file dell'ala</span></div><div class="pb">
+        <p class="label" id="stampaAla"></p>
+        <div><button class="btn" id="scaricaAla" type="button">Scarica STL dell'ala</button></div>
+        <p class="nota">L'STL e' l'ala piena, dritta, con la rastremazione scelta: radice a Y = 0, estremita' a Y = apertura. Il peso "a guscio" stima una stampa con parete di 1,2 mm in PLA senza riempimento.</p>
+      </div></section>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+      <section class="verdetto" id="vAla" aria-live="polite"></section>
+      <section class="panel"><div class="ph"><h2>Ala</h2><span class="label">misure in mm</span></div><div class="pb" id="fAla"></div></section>
+    </div>
+  </div>
+
+  <!-- ================= TRAVE ================= -->
+  <div id="sTrave" hidden>
+    <div class="grid">
+      <section class="panel"><div class="ph"><h2>Confronto tra sezioni</h2><span class="label">stesso ingombro, stesso carico</span></div>
+        <div class="pb"><div class="tw"><table id="tabTrave"></table></div>
+        <p class="nota" id="notaTrave"></p></div></section>
+      <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+        <section class="verdetto" id="vTrave" aria-live="polite"></section>
+        <section class="panel"><div class="ph"><h2>Trave</h2><span class="label">misure in mm</span></div><div class="pb" id="fTrave"></div></section>
+      </div>
+    </div>
+  </div>
+
+  <p class="nota">Stime per modelli, giochi e prototipi. L'ala usa la teoria lineare a bassa velocita' (valida prima dello stallo, senza resistenza); la trave usa le formule della flessione con carico in grammi-forza e peso proprio escluso. I valori dei materiali stampati sono prudenti e dipendono dall'orientamento degli strati. Non sostituiscono un calcolo professionale per parti che reggono persone.</p>
+</div>
+
+<script src="fog_config.js"></script>
+<script>
+"use strict";
+function el(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function num(v,d){var x=parseFloat(v);return isFinite(x)?x:d}
+function fmt(x,n){var s=(+x).toFixed(n==null?1:n);if(s.indexOf('.')>=0)s=s.replace(/0+$/,'').replace(/\.$/,'');s=s.replace('.',',');return s==='-0'?'0':s}
+
+/* ====================== ALA ====================== */
+var A={naca:'2412',corda:120,apertura:600,rastr:1,v:10,alfa:4,peso:0};
+var RHO=1.225,MU=1.81e-5,PLA=1.24;
+function parseNaca(c){c=String(c).replace(/\D/g,'');if(c.length!==4)return null;return {m:+c[0]/100,p:+c[1]/10,t:+c.slice(2)/100}}
+function profilo(naca,N){
+  var q=parseNaca(naca)||{m:0.02,p:0.4,t:0.12},up=[],lo=[],i;
+  for(i=0;i<=N;i++){
+    var x=(1-Math.cos(Math.PI*i/N))/2;
+    var yt=5*q.t*(0.2969*Math.sqrt(x)-0.1260*x-0.3516*x*x+0.2843*x*x*x-0.1036*x*x*x*x),yc,dy;
+    if(q.m===0||q.p===0){yc=0;dy=0}
+    else if(x<q.p){yc=q.m/(q.p*q.p)*(2*q.p*x-x*x);dy=2*q.m/(q.p*q.p)*(q.p-x)}
+    else{yc=q.m/Math.pow(1-q.p,2)*((1-2*q.p)+2*q.p*x-x*x);dy=2*q.m/Math.pow(1-q.p,2)*(q.p-x)}
+    var th=Math.atan(dy),s=Math.sin(th),c=Math.cos(th);
+    up.push([x-yt*s,yc+yt*c]);lo.push([x+yt*s,yc-yt*c]);
+  }
+  /* giro chiuso: bordo d'uscita (sopra) -> bordo d'attacco -> sotto -> bordo d'uscita */
+  var P=[];for(i=N;i>=0;i--)P.push(up[i]);for(i=1;i<N;i++)P.push(lo[i]);
+  return {P:P,m:q.m,p:q.p,t:q.t,camber:up.map(function(u,k){return [(u[0]+lo[k][0])/2,(u[1]+lo[k][1])/2]})};
+}
+function volMesh(T){var v=0,i;for(i=0;i<T.length;i+=9){v+=T[i]*(T[i+4]*T[i+8]-T[i+5]*T[i+7])-T[i+1]*(T[i+3]*T[i+8]-T[i+5]*T[i+6])+T[i+2]*(T[i+3]*T[i+7]-T[i+4]*T[i+6])}return v/6}
+function areaMesh(T){var a=0,i;for(i=0;i<T.length;i+=9){var ux=T[i+3]-T[i],uy=T[i+4]-T[i+1],uz=T[i+5]-T[i+2],vx=T[i+6]-T[i],vy=T[i+7]-T[i+1],vz=T[i+8]-T[i+2];var cx=uy*vz-uz*vy,cy=uz*vx-ux*vz,cz=ux*vy-uy*vx;a+=0.5*Math.sqrt(cx*cx+cy*cy+cz*cz)}return a}
+function meshAla(a){
+  var pr=profilo(a.naca,40),P=pr.P,n=P.length,c0=a.corda,c1=a.corda*a.rastr,T=[],i;
+  function pt(k,y,c){return [P[k][0]*c,y,P[k][1]*c]}
+  function add(p,q,r){T.push(p[0],p[1],p[2],q[0],q[1],q[2],r[0],r[1],r[2])}
+  for(i=0;i<n;i++){var j=(i+1)%n,A0=pt(i,0,c0),B0=pt(j,0,c0),A1=pt(i,a.apertura,c1),B1=pt(j,a.apertura,c1);
+    if(Math.abs(A0[0]-B0[0])+Math.abs(A0[2]-B0[2])<1e-9)continue;
+    add(A0,B0,B1);add(A0,B1,A1)}
+  var cx=0,cz=0;P.forEach(function(p){cx+=p[0]/n;cz+=p[1]/n});
+  [[0,c0,0],[a.apertura,c1,1]].forEach(function(e){
+    var y=e[0],c=e[1],c0p=[cx*c,y,cz*c];
+    for(var k=0;k<n;k++){var k2=(k+1)%n,p=pt(k,y,c),q=pt(k2,y,c);
+      if(Math.abs(p[0]-q[0])+Math.abs(p[2]-q[2])<1e-9)continue;
+      if(e[2])add(c0p,p,q);else add(c0p,q,p)}
+  });
+  if(volMesh(T)<0){for(i=0;i<T.length;i+=9){var t3=[T[i+3],T[i+4],T[i+5]];T[i+3]=T[i+6];T[i+4]=T[i+7];T[i+5]=T[i+8];T[i+6]=t3[0];T[i+7]=t3[1];T[i+8]=t3[2]}}
+  return T;
+}
+function calcolaAla(){
+  var pr=profilo(A.naca,40),q=parseNaca(A.naca),T=meshAla(A),r={err:[],avv:[]};
+  r.vol=volMesh(T)/1000;                    /* cm3 */
+  r.pesoPieno=r.vol*PLA;
+  r.area=areaMesh(T);                       /* mm2 */
+  r.pesoGuscio=r.area*1.2/1000*PLA;
+  var cm=(A.corda+A.corda*A.rastr)/2,S=cm*A.apertura/1e6,AR=A.apertura*A.apertura/1e6/S;
+  r.S=S;r.AR=AR;r.cm=cm;
+  r.Re=RHO*A.v*(cm/1000)/MU;
+  var a0=2*Math.PI,a=a0/(1+a0/(Math.PI*AR)),aL0=-(q?q.m*100:2)*1.05*Math.PI/180,al=A.alfa*Math.PI/180;
+  r.CL=a*(al-aL0);r.alfaL0=aL0*180/Math.PI;
+  var qd=0.5*RHO*A.v*A.v;r.qd=qd;
+  r.portN=qd*S*r.CL;r.portG=r.portN/9.80665*1000;
+  r.CLmax=1.2;
+  r.alfaStallo=(r.CLmax/a+aL0)*180/Math.PI;
+  r.stallo=r.CL>r.CLmax||A.alfa>12;
+  if(A.peso>0){r.vmin=Math.sqrt(2*A.peso/1000*9.80665/(RHO*S*r.CLmax))}
+  r.pr=pr;r.T=T;
+  return r;
+}
+function mostraAla(){
+  var r=calcolaAla(),v=el('vAla'),h='',cl;
+  var peso=A.peso||0,ok=peso>0?r.portG>=peso:true;
+  if(r.stallo)cl='no';else if(peso>0&&!ok)cl='no';else if(r.CL<=0)cl='att';else cl='ok';
+  v.className='verdetto '+cl;
+  var tit=r.stallo?'OLTRE LO STALLO':(r.CL<=0?'NON PORTA':(peso>0?(ok?'PORTA IL PESO':'NON BASTA LA PORTANZA'):'PORTA'));
+  h+='<span class="label">Esito</span><div class="v">'+tit+'</div><dl class="num">';
+  h+='<dt>Superficie alare</dt><dd>'+fmt(r.S*1e4,0)+' cm²</dd><dt>Allungamento</dt><dd>'+fmt(r.AR,1)+'</dd>';
+  h+='<dt>Reynolds</dt><dd>'+fmt(r.Re,0)+'</dd>';
+  h+='<dt>Coefficiente di portanza (CL)</dt><dd>'+fmt(r.CL,2)+'</dd>';
+  h+='<dt>Portanza</dt><dd>'+fmt(r.portG,0)+' g</dd>';
+  if(peso>0)h+='<dt>Peso da sostenere</dt><dd>'+fmt(peso,0)+' g</dd><dt>Velocita\' minima per sostenerlo</dt><dd>'+fmt(r.vmin,1)+' m/s ('+fmt(r.vmin*3.6,0)+' km/h)</dd>';
+  h+='<dt>Stallo stimato a</dt><dd>circa '+fmt(Math.min(r.alfaStallo,15),0)+'°</dd>';
+  h+='</dl><ul class="av">';
+  if(r.stallo)h+='<li>Oltre circa '+fmt(Math.min(r.alfaStallo,12),0)+' gradi la corrente si stacca: la portanza vera e\' molto piu\' bassa di quella calcolata.</li>';
+  if(r.Re<50000)h+='<li>Reynolds molto basso: a queste misure e velocita\' un profilo sottile e curvo va meglio di uno spesso.</li>';
+  if(peso>0&&!ok)h+='<li>Mancano circa '+fmt(peso-r.portG,0)+' g di portanza: aumenta velocita\', corda o apertura, oppure l\'angolo (senza superare lo stallo).</li>';
+  if(r.AR<3)h+='<li>Allungamento basso: ala corta e larga, molta resistenza indotta.</li>';
+  h+='</ul><p class="nota">Stima a bassa velocita\' senza resistenza; vale prima dello stallo.</p>';
+  v.innerHTML=h;
+  el('nacaTxt').textContent='NACA '+A.naca+(A.rastr!==1?' · rastremazione '+fmt(A.rastr,2):'');
+  el('stampaAla').textContent='Volume '+fmt(r.vol,1)+' cm³ · peso pieno in PLA '+fmt(r.pesoPieno,0)+' g · a guscio circa '+fmt(r.pesoGuscio,0)+' g';
+  disegnaProfilo(r);
+}
+function disegnaProfilo(r){
+  var cv=el('cProfilo'),dpr=window.devicePixelRatio||1,w=cv.clientWidth||600,h=Math.round(w*0.36);
+  cv.style.height=h+'px';cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+  var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+  var pad=30,sc=(w-2*pad),ox=pad,oy=h/2;
+  function X(x){return ox+x*sc}function Y(y){return oy-y*sc}
+  c.strokeStyle='rgba(255,255,255,.12)';c.setLineDash([4,4]);c.beginPath();c.moveTo(X(0),Y(0));c.lineTo(X(1),Y(0));c.stroke();c.setLineDash([]);
+  c.beginPath();r.pr.P.forEach(function(p,i){if(i)c.lineTo(X(p[0]),Y(p[1]));else c.moveTo(X(p[0]),Y(p[1]))});c.closePath();
+  c.fillStyle='rgba(0,255,0,.14)';c.fill();c.strokeStyle='#00ff00';c.lineWidth=1.6;c.stroke();
+  c.strokeStyle='#ffb27a';c.lineWidth=1.2;c.setLineDash([3,3]);c.beginPath();r.pr.camber.forEach(function(p,i){if(i)c.lineTo(X(p[0]),Y(p[1]));else c.moveTo(X(p[0]),Y(p[1]))});c.stroke();c.setLineDash([]);
+  c.fillStyle='#8fa99e';c.font='11px IBM Plex Mono, monospace';c.fillText('bordo d\'attacco',X(0)-4,h-8);c.textAlign='right';c.fillText('bordo d\'uscita',X(1)+4,h-8);c.textAlign='left';
+  c.fillText('corda '+fmt(A.corda,0)+' mm · spessore '+fmt(r.pr.t*A.corda,1)+' mm · curvatura '+fmt(r.pr.m*100,0)+'%',8,16);
+}
+function scaricaAla(){
+  var T=meshAla(A);downloadStl(T,'ala_NACA'+A.naca+'_c'+Math.round(A.corda)+'_b'+Math.round(A.apertura)+'.stl');
+}
+function downloadStl(T,nome){
+  var n=T.length/9,buf=new ArrayBuffer(84+n*50),dv=new DataView(buf),i,o=84,k,h='FOG Foglab';
+  for(i=0;i<h.length;i++)dv.setUint8(i,h.charCodeAt(i));dv.setUint32(80,n,true);
+  for(i=0;i<T.length;i+=9){
+    var ux=T[i+3]-T[i],uy=T[i+4]-T[i+1],uz=T[i+5]-T[i+2],vx=T[i+6]-T[i],vy=T[i+7]-T[i+1],vz=T[i+8]-T[i+2];
+    var nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,l=Math.sqrt(nx*nx+ny*ny+nz*nz)||1;
+    dv.setFloat32(o,nx/l,true);dv.setFloat32(o+4,ny/l,true);dv.setFloat32(o+8,nz/l,true);o+=12;
+    for(k=0;k<9;k++){dv.setFloat32(o,T[i+k],true);o+=4}o+=2;
+  }
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'model/stl'}));a.download=nome;
+  document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
+}
+
+/* ====================== TRAVE ====================== */
+var MAT={
+  pla:{n:'PLA stampato',E:3000,s:40,rho:1.24},
+  petg:{n:'PETG stampato',E:2000,s:40,rho:1.27},
+  abs:{n:'ABS stampato',E:2000,s:35,rho:1.04},
+  alu:{n:'Alluminio 6061',E:69000,s:200,rho:2.70},
+  acc:{n:'Acciaio S235',E:210000,s:235,rho:7.85}
+};
+var Tr={L:300,carico:1000,vincolo:'mensola',mat:'pla',B:20,H:30,t:2,sic:2,freccia:100};
+function sezioniTrave(B,H,t){
+  var tt=Math.max(0.4,Math.min(t,Math.min(B,H)/2*0.9)),D=Math.min(B,H),dd=Math.max(0.1,D-2*tt),b=B-2*tt,hh=H-2*tt,out=[];
+  out.push({k:'piena',n:'Rettangolo pieno',A:B*H,I:B*H*H*H/12,c:H/2});
+  out.push({k:'cava',n:'Rettangolo cavo',A:B*H-b*hh,I:(B*H*H*H-b*hh*hh*hh)/12,c:H/2});
+  out.push({k:'I',n:'Profilo a I',A:2*B*tt+(H-2*tt)*tt,I:B*H*H*H/12-(B-tt)*Math.pow(H-2*tt,3)/12,c:H/2});
+  out.push({k:'tubo',n:'Tubo tondo',A:Math.PI/4*(D*D-dd*dd),I:Math.PI/64*(Math.pow(D,4)-Math.pow(dd,4)),c:D/2,D:D,d:dd});
+  return {lista:out,t:tt};
+}
+function calcolaTrave(){
+  var m=MAT[Tr.mat],F=Tr.carico*9.80665/1000,L=Tr.L,sz=sezioniTrave(Tr.B,Tr.H,Tr.t),res=[],best=null;
+  var f=Tr.vincolo==='mensola'?{M:F*L,d:function(I){return F*L*L*L/(3*m.E*I)}}:{M:F*L/4,d:function(I){return F*L*L*L/(48*m.E*I)}};
+  sz.lista.forEach(function(s){
+    var sig=f.M*s.c/s.I,del=f.d(s.I),sicur=m.s/sig,peso=s.A*L*m.rho/1e6,fMax=L/Tr.freccia;
+    var ok=sicur>=Tr.sic&&del<=fMax;
+    var r={s:s,sig:sig,del:del,sic:sicur,peso:peso,ok:ok,fMax:fMax};res.push(r);
+    if(ok&&(!best||r.peso<best.peso))best=r;
+  });
+  return {res:res,best:best,F:F,m:m,t:sz.t};
+}
+function svgSez(k,B,H,t,D,d){
+  var S=30,sc=S/Math.max(B,H),w=B*sc,h=H*sc,x=(S-w)/2,y=(S-h)/2,tt=t*sc,col='#00ff00',fill='rgba(0,255,0,.25)';
+  var g='';
+  if(k==='piena')g='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="'+col+'"/>';
+  else if(k==='cava')g='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="'+col+'"/><rect x="'+(x+tt)+'" y="'+(y+tt)+'" width="'+Math.max(0,w-2*tt)+'" height="'+Math.max(0,h-2*tt)+'" fill="#0b1210" stroke="'+col+'"/>';
+  else if(k==='I')g='<path d="M'+x+' '+y+'h'+w+'v'+tt+'h-'+(w/2-tt/2)+'v'+(h-2*tt)+'h'+(w/2-tt/2)+'v'+tt+'h-'+w+'v-'+tt+'h'+(w/2-tt/2)+'v-'+(h-2*tt)+'h-'+(w/2-tt/2)+'z" fill="'+fill+'" stroke="'+col+'"/>';
+  else g='<circle cx="'+S/2+'" cy="'+S/2+'" r="'+(D*sc/2)+'" fill="'+fill+'" stroke="'+col+'"/><circle cx="'+S/2+'" cy="'+S/2+'" r="'+(d*sc/2)+'" fill="#0b1210" stroke="'+col+'"/>';
+  return '<svg width="'+S+'" height="'+S+'" viewBox="0 0 '+S+' '+S+'" aria-hidden="true">'+g+'</svg>';
+}
+function mostraTrave(){
+  var r=calcolaTrave(),t=el('tabTrave'),h='<tr><th>Sezione</th><th>Peso</th><th>Freccia</th><th>Tensione</th><th>Sicurezza</th><th>Esito</th></tr>';
+  r.res.forEach(function(x){
+    var mig=r.best&&x===r.best;
+    h+='<tr class="'+(mig?'mig':'')+'"><td>'+svgSez(x.s.k,Tr.B,Tr.H,r.t,x.s.D,x.s.d)+esc(x.s.n)+(mig?' · la piu\' leggera':'')+'</td><td>'+fmt(x.peso*1000,0)+' g</td><td>'+fmt(x.del,2)+' mm</td><td>'+fmt(x.sig,1)+' MPa</td><td>×'+fmt(x.sic,1)+'</td><td class="'+(x.ok?'es-ok':'es-no')+'">'+(x.ok?'regge':'no')+'</td></tr>';
+  });
+  t.innerHTML=h;
+  var v=el('vTrave'),cl=r.best?'ok':'no',piena=r.res[0];
+  var tit=r.best?'REGGE: '+r.best.s.n.toUpperCase():'NESSUNA SEZIONE REGGE';
+  var d='<span class="label">Esito</span><div class="v">'+esc(tit)+'</div><dl class="num">';
+  d+='<dt>Materiale</dt><dd>'+esc(r.m.n)+'</dd><dt>Carico</dt><dd>'+fmt(Tr.carico,0)+' g ('+fmt(r.F,1)+' N)</dd><dt>Schema</dt><dd>'+(Tr.vincolo==='mensola'?'mensola, carico in punta':'appoggiata, carico al centro')+'</dd>';
+  d+='<dt>Freccia ammessa</dt><dd>'+fmt(Tr.L/Tr.freccia,1)+' mm (L/'+Tr.freccia+')</dd><dt>Sicurezza richiesta</dt><dd>×'+fmt(Tr.sic,1)+'</dd>';
+  if(r.best&&piena.ok&&r.best!==piena)d+='<dt>Risparmio sul pieno</dt><dd>'+fmt((1-r.best.peso/piena.peso)*100,0)+'% ('+fmt((piena.peso-r.best.peso)*1000,0)+' g)</dd>';
+  d+='</dl><ul class="av">';
+  if(!r.best){var mx=r.res.reduce(function(a,x){return x.sic>a.sic?x:a},r.res[0]);d+='<li>Anche la migliore ('+esc(mx.s.n.toLowerCase())+') ha sicurezza ×'+fmt(mx.sic,1)+' e freccia '+fmt(mx.del,1)+' mm. Aumenta l\'altezza, accorcia la trave o cambia materiale.</li>'}
+  if(r.best&&r.best.s.k!=='piena'&&!piena.ok)d+='<li>La sezione piena con questo ingombro non regge: serve una sezione piu\' alta o un materiale piu\' rigido.</li>';
+  if(r.t<Tr.t)d+='<li>La parete e\' stata ridotta a '+fmt(r.t,1)+' mm perche\' non puo\' superare meta\' dell\'ingombro.</li>';
+  if(Tr.mat==='pla'||Tr.mat==='petg'||Tr.mat==='abs')d+='<li>Pezzo stampato: gli strati sono il punto debole. Stampalo con gli strati lungo la trave, non attraverso.</li>';
+  d+='</ul>';
+  v.className='verdetto '+cl;v.innerHTML=d;
+  el('notaTrave').textContent='Peso proprio escluso dal calcolo. Freccia e tensione al punto piu\' sollecitato; sezione sempre con il lato alto H in verticale.';
+}
+
+/* ====================== form ====================== */
+var FALA=[['corda','Corda',30,400,1],['apertura','Apertura',60,1500,5],['rastr','Rastremazione (estremita\'/radice)',0.3,1,0.05],['v','Velocita\' (m/s)',2,40,0.5],['alfa','Angolo d\'attacco (°)',-4,16,0.5],['peso','Peso da sostenere (g, 0 = nessuno)',0,3000,10]];
+var FTR=[['L','Lunghezza',50,1000,5],['carico','Carico (g)',10,20000,10],['B','Larghezza B',5,80,1],['H','Altezza H',5,120,1],['t','Parete / spessore',0.8,8,0.2],['sic','Sicurezza richiesta (×)',1,6,0.5],['freccia','Freccia max = L /',20,500,10]];
+function campo(c,v,pre){return '<div class="campo"><label for="'+pre+'r_'+c[0]+'">'+c[1]+'</label><input type="range" id="'+pre+'r_'+c[0]+'" data-k="'+c[0]+'" data-f="'+pre+'" min="'+c[2]+'" max="'+c[3]+'" step="'+c[4]+'" value="'+v+'"><input type="number" id="'+pre+'n_'+c[0]+'" data-k="'+c[0]+'" data-f="'+pre+'" min="'+c[2]+'" max="'+c[3]+'" step="'+c[4]+'" value="'+v+'"></div>'}
+function formAla(){
+  var h='<div class="campo"><label for="naca">Profilo NACA (4 cifre)</label><input type="text" id="naca" maxlength="4" value="'+A.naca+'" inputmode="numeric"><span></span></div>';
+  FALA.forEach(function(c){h+=campo(c,A[c[0]],'a')});
+  el('fAla').innerHTML=h;
+}
+function formTrave(){
+  var h='<div class="campo"><label for="mat">Materiale</label><select id="mat">'+Object.keys(MAT).map(function(k){return '<option value="'+k+'">'+esc(MAT[k].n)+'</option>'}).join('')+'</select><span></span></div>';
+  h+='<div class="campo"><label for="vinc">Schema</label><select id="vinc"><option value="mensola">Mensola (carico in punta)</option><option value="appoggiata">Appoggiata (carico al centro)</option></select><span></span></div>';
+  FTR.forEach(function(c){h+=campo(c,Tr[c[0]],'t')});
+  el('fTrave').innerHTML=h;el('mat').value=Tr.mat;el('vinc').value=Tr.vincolo;
+}
+function sezione(s){
+  el('sAla').hidden=(s!=='ala');el('sTrave').hidden=(s!=='trave');
+  el('tAla').setAttribute('aria-selected',s==='ala'?'true':'false');el('tTrave').setAttribute('aria-selected',s==='trave'?'true':'false');
+  if(s==='ala')mostraAla();else mostraTrave();
+  avvisaAltezza();
+}
+function tutto(){if(!el('sAla').hidden)mostraAla();else mostraTrave()}
+
+/* ====================== testo ====================== */
+function leggiTesto(t){
+  var s=t.toLowerCase().replace(/(\d),(\d)/g,'$1.$2'),m;
+  var ala=/\b(ala|ali|naca|profilo|corda|apertura|portanza|aliante|elica)\b/.test(s)&&!/\b(trave|mensola)\b/.test(s);
+  if(ala){
+    var r={tipo:'ala',v:[]};
+    if((m=s.match(/naca\s*(\d{4})/))){r.naca=m[1]}
+    if((m=s.match(/cord\w*\s*(?:di\s*)?(\d+(?:\.\d+)?)/))){r.corda=+m[1]}
+    if((m=s.match(/apert\w*\s*(?:di\s*)?(\d+(?:\.\d+)?)/))||(m=s.match(/(?:lung\w*|larg\w*)\s*(?:di\s*)?(\d+(?:\.\d+)?)/))){r.apertura=+m[1]}
+    if((m=s.match(/rastrem\w*\s*(?:di\s*)?(\d(?:\.\d+)?)/))){r.rastr=+m[1]}
+    if((m=s.match(/veloc\w*\s*(?:di\s*)?(\d+(?:\.\d+)?)\s*(km\/h|kmh|m\/s|ms)?/))){var vv=+m[1];r.v=(m[2]&&m[2].indexOf('k')===0)?vv/3.6:vv}
+    if((m=s.match(/(?:angol\w*|incidenz\w*)\s*(?:di\s*)?(-?\d+(?:\.\d+)?)/))){r.alfa=+m[1]}
+    if((m=s.match(/(?:peso|sostener\w*|portare)\D{0,25}?(\d+(?:\.\d+)?)\s*(kg|g\b|gr\b|grammi)/))){r.peso=+m[1]*(m[2]==='kg'?1000:1)}
+    return r;
+  }
+  if(/\b(trave|mensola|asta|barra|flessione|sbalzo|carico)\b/.test(s)){
+    var q={tipo:'trave'};
+    if((m=s.match(/(?:lung\w*|di)\s*(\d+(?:\.\d+)?)\s*(cm|mm)?/))){q.L=+m[1]*(m[2]==='cm'?10:1)}
+    if((m=s.match(/(?:carico|peso|reggere|sostener\w*)\D{0,20}?(\d+(?:\.\d+)?)\s*(kg|g\b|gr\b|grammi)/))){q.carico=+m[1]*(m[2]==='kg'?1000:1)}
+    if(/mensola|incastrat|sbalzo|a punta|in punta/.test(s))q.vincolo='mensola';
+    else if(/appoggi|due appoggi|al centro|centro/.test(s))q.vincolo='appoggiata';
+    if(/\bpla\b/.test(s))q.mat='pla';else if(/petg/.test(s))q.mat='petg';else if(/\babs\b/.test(s))q.mat='abs';else if(/allumin/.test(s))q.mat='alu';else if(/acciaio|ferro/.test(s))q.mat='acc';
+    if((m=s.match(/(?:ingombro|sezione)\s*(?:di\s*)?(\d+(?:\.\d+)?)\s*(?:x|×|per)\s*(\d+(?:\.\d+)?)/))||(m=s.match(/(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)\s*mm/))){q.B=+m[1];q.H=+m[2]}
+    if((m=s.match(/(?:parete|spessore)\s*(?:di\s*)?(\d+(?:\.\d+)?)/))){q.t=+m[1]}
+    return q;
+  }
+  return null;
+}
+function applicaTesto(d){
+  var say=el('say'),dati=[];
+  if(!d){say.innerHTML='<b>Non ho capito se e\' un\'ala o una trave.</b> Scrivi per esempio "ala NACA 2412 corda 120 apertura 600 velocita 10 m/s" oppure "trave lunga 300 in PLA, carico 1 kg".';return}
+  if(d.tipo==='ala'){
+    ['naca','corda','apertura','rastr','v','alfa','peso'].forEach(function(k){if(d[k]!==undefined&&!(Array.isArray(d[k])&&!d[k].length)){A[k]=d[k];dati.push(k)}});
+    formAla();sezione('ala');
+    say.innerHTML='<b>HO CAPITO:</b> ala NACA '+A.naca+', corda '+fmt(A.corda,0)+' mm, apertura '+fmt(A.apertura,0)+' mm, '+fmt(A.v,1)+' m/s, angolo '+fmt(A.alfa,1)+'°'+(dati.length<4?'. <b>Ho usato i valori della pagina per quello che manca.</b>':'.');
+  } else {
+    ['L','carico','vincolo','mat','B','H','t'].forEach(function(k){if(d[k]!==undefined){Tr[k]=d[k];dati.push(k)}});
+    formTrave();sezione('trave');
+    say.innerHTML='<b>HO CAPITO:</b> trave '+fmt(Tr.L,0)+' mm in '+esc(MAT[Tr.mat].n)+', '+(Tr.vincolo==='mensola'?'mensola':'appoggiata')+', carico '+fmt(Tr.carico,0)+' g, ingombro '+fmt(Tr.B,0)+'x'+fmt(Tr.H,0)+' mm, parete '+fmt(Tr.t,1)+' mm'+(dati.length<4?'. <b>Ho usato i valori della pagina per quello che manca.</b>':'.');
+  }
+}
+var BOT_URL=window.FOG_BOT_URL||"http://127.0.0.1:5055",BOT=false,PB=null;
+function stato(){el('stato').textContent=BOT?'Collegato al bot (Gemini)':'interprete di prova'}
+function provaBot(){
+  PB=fetch(BOT_URL+'/api/salute').then(function(r){return r.json()}).then(function(j){BOT=!!(j&&j.ok&&j.ai);stato()}).catch(function(){BOT=false;stato()});
+}
+function interpreta(){
+  var t=el('txt').value.trim(),say=el('say');
+  if(!t){say.textContent='Scrivi per esempio: ala NACA 2412 corda 120 apertura 600 velocita 10 m/s.';return}
+  say.textContent='Sto leggendo la descrizione...';
+  fetch(BOT_URL+'/api/aero_testo',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({testo:t})})
+    .then(function(r){return r.json()}).then(function(j){
+      BOT=true;stato();
+      if(j.esito==='approvata'&&j.dati){
+        applicaTesto(j.dati);
+        var m='<b>HO CAPITO (Gemini):</b> '+esc(j.riassunto||'');
+        if(j.assunzioni&&j.assunzioni.length)m+='<br>Assunzioni: '+esc(j.assunzioni.join('; '));
+        if(j.mancano&&j.mancano.length)m+='<br><b>Mi manca:</b> '+esc(j.mancano.join('; '));
+        say.innerHTML=m;
+      } else if(j.esito==='non_disponibile'||!j.esito)applicaTesto(leggiTesto(t));
+      else say.innerHTML='<b>Non posso farlo cosi\':</b> '+esc((j.motivi||[]).join(' '));
+    }).catch(function(){BOT=false;stato();applicaTesto(leggiTesto(t))});
+}
+
+/* ====================== eventi ====================== */
+function pannelloInput(ev){
+  var t=ev.target,k=t.getAttribute('data-k'),f=t.getAttribute('data-f');
+  if(t.id==='naca'){var v=t.value.replace(/\D/g,'');if(v.length===4){A.naca=v;tutto()}return}
+  if(t.id==='mat'){Tr.mat=t.value;tutto();return}
+  if(t.id==='vinc'){Tr.vincolo=t.value;tutto();return}
+  if(!k)return;
+  var val=num(t.value,0),obj=f==='a'?A:Tr;obj[k]=val;
+  var pair=el(f+(t.type==='range'?'n_':'r_')+k);if(pair)pair.value=t.value;
+  tutto();
+}
+el('fAla').addEventListener('input',pannelloInput);
+el('fTrave').addEventListener('input',pannelloInput);
+el('tAla').addEventListener('click',function(){sezione('ala')});
+el('tTrave').addEventListener('click',function(){sezione('trave')});
+el('interpreta').addEventListener('click',interpreta);
+el('scaricaAla').addEventListener('click',scaricaAla);
+el('esempi').addEventListener('click',function(ev){var b=ev.target.closest('button[data-esempio]');if(b)el('txt').value=b.getAttribute('data-esempio')});
+window.addEventListener('resize',function(){tutto();avvisaAltezza()});
+window.addEventListener('message',function(ev){
+  var m=ev.data;if(m&&m.fog==='testo'&&typeof m.testo==='string'){el('txt').value=m.testo;interpreta()}
+});
+function avvisaAltezza(){try{if(parent!==window)parent.postMessage({fog:'altezza',h:document.documentElement.scrollHeight},'*')}catch(x){}}
+
+formAla();formTrave();mostraAla();provaBot();
+try{parent.postMessage({fog:'pronto'},'*');if(window.ResizeObserver)new ResizeObserver(avvisaAltezza).observe(document.body);avvisaAltezza()}catch(x){}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){tutto();avvisaAltezza()});
+window.__aero={A:A,Tr:Tr,calcolaAla:calcolaAla,calcolaTrave:calcolaTrave,leggiTesto:leggiTesto,applicaTesto:applicaTesto,meshAla:meshAla,volMesh:volMesh};
+</script>
+</body>
+</html>
