@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-:root{--bg:#050807;--surf:#0b1210;--surf2:#101a17;--line:#1e2f29;--fg:#e8f5ee;--mut:#8fa99e;--green:#00ff00;--green-ink:#021a02;--orange:#ff6a00;--red:#ff5a5a;
+:root{--bg:#0f1114;--surf:#161a1f;--surf2:#1c2128;--line:#2a313a;--fg:#e6e9ee;--mut:#98a2b0;--green:#5fb3a5;--green-ink:#0a1614;--orange:#e0904a;--red:#ff5a5a;
 --f-display:"Chakra Petch","Arial Narrow",system-ui,sans-serif;--f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -26,7 +26,7 @@ h2,h3{font-family:var(--f-display);margin:0}
 .card[aria-pressed="true"]{border-color:var(--green);box-shadow:0 0 0 1px var(--green)}
 .card canvas{width:100%;height:120px;display:block;background:var(--bg);border-radius:6px}
 .card h3{font-size:16px}
-.card .cat{font-family:var(--f-mono);font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.card .cat{font-family:var(--f-mono);font-size:11px;color:var(--mut);}
 .det{background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:16px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px}
 .det[hidden]{display:none}
 @media(max-width:760px){.det{grid-template-columns:1fr}}
@@ -37,7 +37,7 @@ h2,h3{font-family:var(--f-display);margin:0}
 .ing{font-family:var(--f-mono);font-size:13px;margin:10px 0 0;color:var(--fg)}
 .par{display:grid;grid-template-columns:1fr 92px;gap:6px 12px;align-items:center;margin:0 0 12px}
 .par label{font-size:14px;grid-column:1/-1}
-.par input[type=range]{width:100%;accent-color:#00ff00;min-height:28px}
+.par input[type=range]{width:100%;accent-color:#5fb3a5;min-height:28px}
 .par input[type=number]{width:100%;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:7px 8px;font-family:var(--f-mono);font-size:14px}
 .msg{margin:0 0 12px;padding:10px 12px;border-radius:6px;font-size:14px}
 .msg.err{border:1px solid var(--red);color:var(--red)}
@@ -45,6 +45,26 @@ h2,h3{font-family:var(--f-display);margin:0}
 .msg.ok{border:1px solid var(--green);color:var(--green)}
 .azioni{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 0}
 .vuoto{color:var(--mut);font-family:var(--f-mono);font-size:13px}
+
+/* ===== tema sobrio: grafite, un solo accento morbido, carattere pulito, niente bagliori ===== */
+:root{--f-display:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--green-glow:rgba(0,0,0,0);--orange-glow:rgba(0,0,0,0)}
+body{background-image:none}
+h1,h2,h3{font-family:var(--f-display);letter-spacing:0;font-weight:600}
+.brand h1{font-size:28px;font-weight:600}
+.logo{box-shadow:0 0 0 1px var(--line)}
+.btn,.modi button,.tabs button,.tag,.label,.badge,.chip,.card .head span,.hint,.say,.nota-costr,footer,.legenda,.ing,.vuoto,.bushint{font-family:var(--f-body)}
+.btn,.modi button,.chip{font-size:14px;border-radius:8px}
+.tabs button{font-size:12.5px}
+.label{font-size:12.5px}
+.tag{font-size:12.5px;border-radius:6px}
+.card,.panel,.det,.soon{border-radius:10px}
+.card[aria-current="true"],.card[aria-pressed="true"]{box-shadow:0 0 0 1px var(--green)}
+.btn.primary{box-shadow:none;font-weight:600}
+.verdict{border-radius:10px}
+.verdict h2{font-size:clamp(24px,4vw,36px);font-weight:600;letter-spacing:0}
+.verdict.ok{box-shadow:none}
+.verdict.no{animation:none;box-shadow:none;border-width:2px}
+.verdict.no .btn.primary{box-shadow:none}
 </style>
 </head>
 <body>
@@ -56,7 +76,7 @@ h2,h3{font-family:var(--f-display);margin:0}
 <section class="det" id="det" hidden aria-live="polite">
   <div>
     <div class="stage"><canvas id="big" aria-label="Anteprima dell'oggetto"></canvas></div>
-    <p class="legenda"><span><i style="background:#00ff00"></i>materiale</span><span><i style="background:#ff6a00"></i>tagli e fori</span></p>
+    <p class="legenda"><span><i style="background:#5fb3a5"></i>materiale</span><span><i style="background:#e0904a"></i>tagli e fori</span></p>
     <p class="ing" id="ing"></p>
   </div>
   <div>
@@ -168,7 +188,7 @@ function disegna(cv,parti,piccolo){
   var ox=(w-(maxx-minx)*sc)/2-minx*sc,oy=(h-(maxy-miny)*sc)/2-miny*sc;
   g.lineWidth=piccolo?1:1.4;g.lineJoin='round';
   ['unisci','sottrai'].forEach(function(op){
-    g.strokeStyle=op==='unisci'?'#00ff00':'#ff6a00';g.globalAlpha=op==='unisci'?0.9:0.95;
+    g.strokeStyle=op==='unisci'?'#5fb3a5':'#e0904a';g.globalAlpha=op==='unisci'?0.9:0.95;
     g.beginPath();
     lista.forEach(function(it){if(it.op!==op)return;it.segs.forEach(function(s){var a=proietta(s[0]),b=proietta(s[1]);g.moveTo(a[0]*sc+ox,a[1]*sc+oy);g.lineTo(b[0]*sc+ox,b[1]*sc+oy)})});
     g.stroke();

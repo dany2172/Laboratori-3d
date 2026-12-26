@@ -8,10 +8,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
 :root{
-  --bg:#050807; --surf:#0b1210; --surf2:#101a17; --line:#1e2f29;
-  --fg:#e8f5ee; --mut:#8fa99e;
-  --green:#00ff00; --green-glow:rgba(0,255,0,.28);
-  --orange:#ff6a00; --orange-bg:#220d00; --amber:#ffb27a; --water:#2aa6ff;
+  --bg:#0f1114; --surf:#161a1f; --surf2:#1c2128; --line:#2a313a;
+  --fg:#e6e9ee; --mut:#98a2b0;
+  --green:#5fb3a5; --green-glow:rgba(95,179,165,.28);
+  --orange:#e0904a; --orange-bg:#241a10; --amber:#e6b58a; --water:#2aa6ff;
   --f-display:"Chakra Petch","Arial Narrow",system-ui,sans-serif;
   --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
@@ -23,7 +23,7 @@ body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15
 h2,h3{font-family:var(--f-display);margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--green);outline-offset:2px}
-.label{font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.label{font-family:var(--f-mono);font-size:11px;color:var(--mut)}
 .wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
 .panel{background:var(--surf);border:1px solid var(--line);border-radius:6px;min-width:0}
 .panel>.ph{padding:11px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -31,12 +31,12 @@ button,input,select,textarea{font:inherit;color:inherit}
 .pb{padding:12px 14px;display:flex;flex-direction:column;gap:10px}
 .grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(300px,1fr);gap:16px;align-items:start}
 @media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
-.btn{background:var(--surf2);border:1px solid var(--line);border-radius:4px;padding:7px 12px;font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;cursor:pointer}
+.btn{background:var(--surf2);border:1px solid var(--line);border-radius:4px;padding:7px 12px;font-family:var(--f-mono);font-size:12px;cursor:pointer}
 .btn:hover{border-color:var(--green)}
 .btn.sm{padding:4px 9px;font-size:11.5px}
 .esempi{display:flex;gap:8px;flex-wrap:wrap}
 textarea{width:100%;min-height:64px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 10px;resize:vertical}
-.say{font-size:13.5px;color:#c4d8cf;min-height:20px;margin:0}
+.say{font-size:13.5px;color:#c9d0d9;min-height:20px;margin:0}
 .say b{color:var(--green)}
 .tabs{display:flex;gap:8px}
 .tabs button{background:var(--surf);border:1px solid var(--line);border-radius:6px 6px 0 0;padding:8px 16px;font-family:var(--f-display);font-weight:600;cursor:pointer}
@@ -46,7 +46,7 @@ textarea{width:100%;min-height:64px;background:var(--bg);border:1px solid var(--
 .campo input[type=range]{width:100%;accent-color:var(--green)}
 input[type=number],input[type=text],select{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:4px 6px;font-family:var(--f-mono);font-size:13px;width:100%}
 select{padding:6px 8px}
-canvas{width:100%;display:block;background:linear-gradient(180deg,#0a1411,#070d0b);border-radius:4px;border:1px solid var(--line)}
+canvas{width:100%;display:block;background:linear-gradient(180deg,#12161b,#0d1014);border-radius:4px;border:1px solid var(--line)}
 .verdetto{border:1px solid var(--line);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
 .verdetto .v{font-family:var(--f-display);font-size:22px;font-weight:700}
 .verdetto.ok{border-color:var(--green);box-shadow:0 0 0 1px var(--green),0 0 22px var(--green-glow)}.verdetto.ok .v{color:var(--green)}
@@ -58,13 +58,33 @@ ul.av{margin:0;padding-left:18px;font-size:13.5px}
 .nota{font-size:12.5px;color:var(--mut);margin:0}
 .tw{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:13px}
-th{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);font-weight:500}
+th{font-family:var(--f-mono);font-size:10.5px;color:var(--mut);text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);font-weight:500}
 th:first-child,td:first-child{text-align:left}
 td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;font-family:var(--f-mono);white-space:nowrap}
 td:first-child{font-family:var(--f-body);display:flex;gap:8px;align-items:center}
-tr.mig td{background:rgba(0,255,0,.07)}
+tr.mig td{background:rgba(95,179,165,.07)}
 tr.mig td:first-child{color:var(--green)}
 .es-ok{color:var(--green)}.es-no{color:var(--orange)}
+
+/* ===== tema sobrio: grafite, un solo accento morbido, carattere pulito, niente bagliori ===== */
+:root{--f-display:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--green-glow:rgba(0,0,0,0);--orange-glow:rgba(0,0,0,0)}
+body{background-image:none}
+h1,h2,h3{font-family:var(--f-display);letter-spacing:0;font-weight:600}
+.brand h1{font-size:28px;font-weight:600}
+.logo{box-shadow:0 0 0 1px var(--line)}
+.btn,.modi button,.tabs button,.tag,.label,.badge,.chip,.card .head span,.hint,.say,.nota-costr,footer,.legenda,.ing,.vuoto,.bushint{font-family:var(--f-body)}
+.btn,.modi button,.chip{font-size:14px;border-radius:8px}
+.tabs button{font-size:12.5px}
+.label{font-size:12.5px}
+.tag{font-size:12.5px;border-radius:6px}
+.card,.panel,.det,.soon{border-radius:10px}
+.card[aria-current="true"],.card[aria-pressed="true"]{box-shadow:0 0 0 1px var(--green)}
+.btn.primary{box-shadow:none;font-weight:600}
+.verdict{border-radius:10px}
+.verdict h2{font-size:clamp(24px,4vw,36px);font-weight:600;letter-spacing:0}
+.verdict.ok{box-shadow:none}
+.verdict.no{animation:none;box-shadow:none;border-width:2px}
+.verdict.no .btn.primary{box-shadow:none}
 </style>
 </head>
 <body>
@@ -219,9 +239,9 @@ function disegnaProfilo(r){
   function X(x){return ox+x*sc}function Y(y){return oy-y*sc}
   c.strokeStyle='rgba(255,255,255,.12)';c.setLineDash([4,4]);c.beginPath();c.moveTo(X(0),Y(0));c.lineTo(X(1),Y(0));c.stroke();c.setLineDash([]);
   c.beginPath();r.pr.P.forEach(function(p,i){if(i)c.lineTo(X(p[0]),Y(p[1]));else c.moveTo(X(p[0]),Y(p[1]))});c.closePath();
-  c.fillStyle='rgba(0,255,0,.14)';c.fill();c.strokeStyle='#00ff00';c.lineWidth=1.6;c.stroke();
-  c.strokeStyle='#ffb27a';c.lineWidth=1.2;c.setLineDash([3,3]);c.beginPath();r.pr.camber.forEach(function(p,i){if(i)c.lineTo(X(p[0]),Y(p[1]));else c.moveTo(X(p[0]),Y(p[1]))});c.stroke();c.setLineDash([]);
-  c.fillStyle='#8fa99e';c.font='11px IBM Plex Mono, monospace';c.fillText('bordo d\'attacco',X(0)-4,h-8);c.textAlign='right';c.fillText('bordo d\'uscita',X(1)+4,h-8);c.textAlign='left';
+  c.fillStyle='rgba(95,179,165,.14)';c.fill();c.strokeStyle='#5fb3a5';c.lineWidth=1.6;c.stroke();
+  c.strokeStyle='#e6b58a';c.lineWidth=1.2;c.setLineDash([3,3]);c.beginPath();r.pr.camber.forEach(function(p,i){if(i)c.lineTo(X(p[0]),Y(p[1]));else c.moveTo(X(p[0]),Y(p[1]))});c.stroke();c.setLineDash([]);
+  c.fillStyle='#98a2b0';c.font='11px IBM Plex Mono, monospace';c.fillText('bordo d\'attacco',X(0)-4,h-8);c.textAlign='right';c.fillText('bordo d\'uscita',X(1)+4,h-8);c.textAlign='left';
   c.fillText('corda '+fmt(A.corda,0)+' mm · spessore '+fmt(r.pr.t*A.corda,1)+' mm · curvatura '+fmt(r.pr.m*100,0)+'%',8,16);
 }
 function scaricaAla(){
@@ -269,12 +289,12 @@ function calcolaTrave(){
   return {res:res,best:best,F:F,m:m,t:sz.t};
 }
 function svgSez(k,B,H,t,D,d){
-  var S=30,sc=S/Math.max(B,H),w=B*sc,h=H*sc,x=(S-w)/2,y=(S-h)/2,tt=t*sc,col='#00ff00',fill='rgba(0,255,0,.25)';
+  var S=30,sc=S/Math.max(B,H),w=B*sc,h=H*sc,x=(S-w)/2,y=(S-h)/2,tt=t*sc,col='#5fb3a5',fill='rgba(95,179,165,.25)';
   var g='';
   if(k==='piena')g='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="'+col+'"/>';
-  else if(k==='cava')g='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="'+col+'"/><rect x="'+(x+tt)+'" y="'+(y+tt)+'" width="'+Math.max(0,w-2*tt)+'" height="'+Math.max(0,h-2*tt)+'" fill="#0b1210" stroke="'+col+'"/>';
+  else if(k==='cava')g='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="'+col+'"/><rect x="'+(x+tt)+'" y="'+(y+tt)+'" width="'+Math.max(0,w-2*tt)+'" height="'+Math.max(0,h-2*tt)+'" fill="#161a1f" stroke="'+col+'"/>';
   else if(k==='I')g='<path d="M'+x+' '+y+'h'+w+'v'+tt+'h-'+(w/2-tt/2)+'v'+(h-2*tt)+'h'+(w/2-tt/2)+'v'+tt+'h-'+w+'v-'+tt+'h'+(w/2-tt/2)+'v-'+(h-2*tt)+'h-'+(w/2-tt/2)+'z" fill="'+fill+'" stroke="'+col+'"/>';
-  else g='<circle cx="'+S/2+'" cy="'+S/2+'" r="'+(D*sc/2)+'" fill="'+fill+'" stroke="'+col+'"/><circle cx="'+S/2+'" cy="'+S/2+'" r="'+(d*sc/2)+'" fill="#0b1210" stroke="'+col+'"/>';
+  else g='<circle cx="'+S/2+'" cy="'+S/2+'" r="'+(D*sc/2)+'" fill="'+fill+'" stroke="'+col+'"/><circle cx="'+S/2+'" cy="'+S/2+'" r="'+(d*sc/2)+'" fill="#161a1f" stroke="'+col+'"/>';
   return '<svg width="'+S+'" height="'+S+'" viewBox="0 0 '+S+' '+S+'" aria-hidden="true">'+g+'</svg>';
 }
 function mostraTrave(){

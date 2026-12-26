@@ -1,13 +1,15 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Foglab Costruttore</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
 :root{
-  --bg:#050807; --surf:#0b1210; --surf2:#101a17; --line:#1e2f29;
-  --fg:#e8f5ee; --mut:#8fa99e;
-  --green:#00ff00; --green-ink:#021a02; --green-glow:rgba(0,255,0,.28);
-  --orange:#ff6a00; --orange-bg:#220d00; --orange-glow:rgba(255,106,0,.45); --amber:#ffb27a;
+  --bg:#0f1114; --surf:#161a1f; --surf2:#1c2128; --line:#2a313a;
+  --fg:#e6e9ee; --mut:#98a2b0;
+  --green:#5fb3a5; --green-ink:#0a1614; --green-glow:rgba(95,179,165,.28);
+  --orange:#e0904a; --orange-bg:#241a10; --orange-glow:rgba(224,144,74,.45); --amber:#e6b58a;
   --f-display:"Chakra Petch","Arial Narrow",system-ui,sans-serif;
   --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
@@ -16,32 +18,32 @@
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5;margin:0;
   padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
-  background-image:radial-gradient(900px 420px at 85% -10%,rgba(0,255,0,.07),transparent 70%)}
+  background-image:radial-gradient(900px 420px at 85% -10%,rgba(95,179,165,.07),transparent 70%)}
 .wrap{max-width:1320px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
-h1,h2,h3{font-family:var(--f-display);margin:0;letter-spacing:.01em}
+h1,h2,h3{font-family:var(--f-display);margin:0;}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--green);outline-offset:2px}
-.label{font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.label{font-family:var(--f-mono);font-size:11px;color:var(--mut)}
 header{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.logo{width:52px;height:52px;border-radius:50%;box-shadow:0 0 0 1px #0a4a4a,0 0 22px rgba(0,230,230,.35);flex:none}
+.logo{width:52px;height:52px;border-radius:50%;box-shadow:0 0 0 1px #2a3a3c,0 0 22px rgba(0,0,0,0);flex:none}
 .brand h1{font-size:28px;font-weight:700;line-height:1.05}
-.brand h1 span{color:var(--green);text-shadow:0 0 16px var(--green-glow)}
+.brand h1 span{color:var(--green);}
 .brand p{margin:2px 0 0;color:var(--mut);font-size:13.5px}
 .hnav{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.tag{font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--line);padding:5px 10px;color:var(--mut);border-radius:4px;text-decoration:none}
+.tag{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line);padding:5px 10px;color:var(--mut);border-radius:4px;text-decoration:none}
 .tag.on{color:var(--green);border-color:var(--green)}
 .bench{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
 @media (max-width:980px){.bench{grid-template-columns:minmax(0,1fr)}}
 .panel{background:var(--surf);border:1px solid var(--line);border-radius:6px;min-width:0}
 .panel>.ph{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .panel>.ph h2{font-size:18px;font-weight:600}
-.stage{position:relative;width:100%;aspect-ratio:16/10;min-height:320px;background:radial-gradient(ellipse at 50% 100%,#0e1d18,#060b09 70%);overflow:hidden;touch-action:none;cursor:grab}
+.stage{position:relative;width:100%;aspect-ratio:16/10;min-height:320px;background:radial-gradient(ellipse at 50% 100%,#171c22,#0c0f12 70%);overflow:hidden;touch-action:none;cursor:grab}
 .stage:active{cursor:grabbing}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hint{position:absolute;left:12px;bottom:10px;font-family:var(--f-mono);font-size:11px;color:var(--mut);pointer-events:none}
 #pGenera{max-width:760px}
 #quote{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-#quote text{font-family:var(--f-mono);font-size:11px;paint-order:stroke;stroke:#050807;stroke-width:3px;stroke-linejoin:round}
+#quote text{font-family:var(--f-mono);font-size:11px;paint-order:stroke;stroke:#0f1114;stroke-width:3px;stroke-linejoin:round}
 #risBadge{position:absolute;right:12px;bottom:10px;font-family:var(--f-mono);font-size:11px;color:var(--mut);pointer-events:none;text-align:right}
 #risBadge.ok{color:var(--green)}
 #frase textarea{width:100%;min-height:56px;resize:vertical;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 10px;font-family:var(--f-mono);font-size:13px;color:inherit}
@@ -51,7 +53,7 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .key{position:absolute;right:12px;top:10px;font-family:var(--f-mono);font-size:11px;color:var(--mut);pointer-events:none;text-align:right;line-height:1.6}
 .key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 .views{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px;border-top:1px solid var(--line);align-items:center}
-.btn{background:var(--surf2);border:1px solid var(--line);color:var(--fg);padding:7px 11px;border-radius:4px;cursor:pointer;font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;min-height:36px}
+.btn{background:var(--surf2);border:1px solid var(--line);color:var(--fg);padding:7px 11px;border-radius:4px;cursor:pointer;font-family:var(--f-mono);font-size:12px;min-height:36px}
 .btn:hover{border-color:var(--green);color:var(--green)}
 .btn[aria-pressed="true"]{background:var(--green);color:var(--green-ink);border-color:var(--green);font-weight:600}
 .btn.primary{background:var(--green);color:var(--green-ink);border-color:var(--green);font-weight:600;box-shadow:0 0 18px var(--green-glow)}
@@ -65,31 +67,31 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .add{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
 .list{display:flex;flex-direction:column}
 .row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 14px;border-bottom:1px solid var(--line);cursor:pointer}
-.row[aria-current="true"]{background:#0e1d18;box-shadow:inset 3px 0 0 var(--green)}
+.row[aria-current="true"]{background:#171c22;box-shadow:inset 3px 0 0 var(--green)}
 .row .n{font-family:var(--f-mono);color:var(--mut);font-size:12px;width:22px}
 .row .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
 .row .nm small{color:var(--mut);font-family:var(--f-mono);font-size:11px;margin-left:6px}
-.row .op{font-family:var(--f-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--green);color:var(--green);border-radius:3px;padding:1px 6px;margin-left:6px}
+.row .op{font-family:var(--f-mono);font-size:10px;border:1px solid var(--green);color:var(--green);border-radius:3px;padding:1px 6px;margin-left:6px}
 .row .op.cut{border-color:var(--orange);color:var(--orange)}
 .row .acts{display:flex;gap:4px}
 .row.bad .nm{color:var(--amber)}
 .form{padding:14px;display:flex;flex-direction:column;gap:12px}
 .field{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
-.field label{font-size:13px;color:#c4d8cf}
+.field label{font-size:13px;color:#c9d0d9}
 .field input[type=number]{width:96px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:5px 8px;font-family:var(--f-mono);text-align:right}
 .field input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--green);margin:0}
 .field select,.sel select{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:6px 8px;font-family:var(--f-mono);color:var(--fg);min-width:130px}
 .field input[type=text]{width:140px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:5px 8px}
 .grp{border-top:1px dashed var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px}
-.grp .tit{font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.grp .tit{font-family:var(--f-mono);font-size:11px;color:var(--mut)}
 .sides{display:flex;flex-wrap:wrap;gap:6px}
 .sel{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .verdict{border-radius:8px;padding:18px clamp(16px,3vw,28px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 24px;align-items:center}
 @media (max-width:760px){.verdict{grid-template-columns:minmax(0,1fr)}}
 .verdict h2{font-size:clamp(24px,4.4vw,42px);font-weight:700;line-height:1}
 .verdict ul{margin:10px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:14.5px}
-.verdict.ok{background:var(--surf);border:1px solid var(--green);box-shadow:0 0 0 1px rgba(0,255,0,.18),0 0 30px rgba(0,255,0,.12)}
-.verdict.ok h2{color:var(--green);text-shadow:0 0 22px var(--green-glow)}
+.verdict.ok{background:var(--surf);border:1px solid var(--green);box-shadow:0 0 0 1px rgba(95,179,165,.18),0 0 30px rgba(95,179,165,.12)}
+.verdict.ok h2{color:var(--green);}
 .verdict.no{background:var(--orange-bg);border:3px solid var(--orange);box-shadow:0 0 0 1px #000,0 0 44px var(--orange-glow)}
 .verdict.no h2{color:var(--orange)}
 .verdict li.w{color:var(--amber)}
@@ -100,6 +102,26 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 footer{color:var(--mut);font-size:12.5px;font-family:var(--f-mono);line-height:1.6}
 .nogl{padding:24px;color:var(--orange);font-family:var(--f-mono);font-size:13px}
 .empty{padding:18px 14px;color:var(--mut);font-size:14px}
+
+/* ===== tema sobrio: grafite, un solo accento morbido, carattere pulito, niente bagliori ===== */
+:root{--f-display:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--green-glow:rgba(0,0,0,0);--orange-glow:rgba(0,0,0,0)}
+body{background-image:none}
+h1,h2,h3{font-family:var(--f-display);letter-spacing:0;font-weight:600}
+.brand h1{font-size:28px;font-weight:600}
+.logo{box-shadow:0 0 0 1px var(--line)}
+.btn,.modi button,.tabs button,.tag,.label,.badge,.chip,.card .head span,.hint,.say,.nota-costr,footer,.legenda,.ing,.vuoto,.bushint{font-family:var(--f-body)}
+.btn,.modi button,.chip{font-size:14px;border-radius:8px}
+.tabs button{font-size:12.5px}
+.label{font-size:12.5px}
+.tag{font-size:12.5px;border-radius:6px}
+.card,.panel,.det,.soon{border-radius:10px}
+.card[aria-current="true"],.card[aria-pressed="true"]{box-shadow:0 0 0 1px var(--green)}
+.btn.primary{box-shadow:none;font-weight:600}
+.verdict{border-radius:10px}
+.verdict h2{font-size:clamp(24px,4vw,36px);font-weight:600;letter-spacing:0}
+.verdict.ok{box-shadow:none}
+.verdict.no{animation:none;box-shadow:none;border-width:2px}
+.verdict.no .btn.primary{box-shadow:none}
 </style>
 
 <div class="wrap">
@@ -130,7 +152,7 @@ footer{color:var(--mut);font-size:12.5px;font-family:var(--f-mono);line-height:1
         <svg id="quote" aria-hidden="true"></svg>
         <span id="risBadge"></span>
         <span class="hint">trascina per ruotare la vista, rotella per avvicinare · frecce o anelli per muovere il corpo scelto</span>
-        <span class="key"><i style="background:#2f4a3e;border:1px solid #00ff00"></i>materiale aggiunto<br><i style="background:rgba(255,106,0,.45);border:1px solid #ff6a00"></i>materiale tolto (taglio)</span>
+        <span class="key"><i style="background:#3a424d;border:1px solid #5fb3a5"></i>materiale aggiunto<br><i style="background:rgba(224,144,74,.45);border:1px solid #e0904a"></i>materiale tolto (taglio)</span>
       </div>
       <div class="views" role="group" aria-label="Vista">
         <button class="btn" data-view="front" aria-pressed="false">Fronte</button>
@@ -661,7 +683,7 @@ if(!R){stage.innerHTML='<div class="nogl">Questo browser non riesce a disegnare 
 else{
   scene.add(new THREE.AmbientLight(0xffffff,.7));
   var d1=new THREE.DirectionalLight(0xffffff,.95);d1.position.set(120,-180,240);scene.add(d1);
-  var d2=new THREE.DirectionalLight(0x66ffaa,.35);d2.position.set(-200,150,60);scene.add(d2);
+  var d2=new THREE.DirectionalLight(0x9fd6cc,.35);d2.position.set(-200,150,60);scene.add(d2);
 }
 function dimensiona(){if(!R)return;var w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 if(R&&window.ResizeObserver)new ResizeObserver(dimensiona).observe(stage);
@@ -670,14 +692,14 @@ window.addEventListener('resize',dimensiona);
 var MAT_U,MAT_US,MAT_T,MAT_TS,ED_U,ED_UP,ED_T,ED_TP,MAT_RIS;
 if(R){
   var po={polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1};
-  MAT_U=new THREE.MeshStandardMaterial(Object.assign({color:0x2a3b34,roughness:.62,metalness:.15,side:THREE.DoubleSide},po));
-  MAT_US=new THREE.MeshStandardMaterial(Object.assign({color:0x3f6a58,roughness:.55,metalness:.15,side:THREE.DoubleSide},po));
-  MAT_RIS=new THREE.MeshStandardMaterial(Object.assign({color:0x4b7d68,roughness:.5,metalness:.15,side:THREE.DoubleSide},po));
-  MAT_T=new THREE.MeshBasicMaterial({color:0xff6a00,transparent:true,opacity:.3,depthWrite:false});
-  MAT_TS=new THREE.MeshBasicMaterial({color:0xff6a00,transparent:true,opacity:.55,depthWrite:false});
-  ED_U=new THREE.LineBasicMaterial({color:0x00ff00,transparent:true,opacity:.6});
+  MAT_U=new THREE.MeshStandardMaterial(Object.assign({color:0x343b45,roughness:.62,metalness:.15,side:THREE.DoubleSide},po));
+  MAT_US=new THREE.MeshStandardMaterial(Object.assign({color:0x4d6a66,roughness:.55,metalness:.15,side:THREE.DoubleSide},po));
+  MAT_RIS=new THREE.MeshStandardMaterial(Object.assign({color:0x5c7f7a,roughness:.5,metalness:.15,side:THREE.DoubleSide},po));
+  MAT_T=new THREE.MeshBasicMaterial({color:0xe0904a,transparent:true,opacity:.3,depthWrite:false});
+  MAT_TS=new THREE.MeshBasicMaterial({color:0xe0904a,transparent:true,opacity:.55,depthWrite:false});
+  ED_U=new THREE.LineBasicMaterial({color:0x5fb3a5,transparent:true,opacity:.6});
   ED_UP=new THREE.LineBasicMaterial({color:0xffffff});
-  ED_T=new THREE.LineBasicMaterial({color:0xff6a00,transparent:true,opacity:.8});
+  ED_T=new THREE.LineBasicMaterial({color:0xe0904a,transparent:true,opacity:.8});
   ED_TP=new THREE.LineBasicMaterial({color:0xffe0c0});
 }
 /* prisma con profilo (x,z) convesso esteso lungo Y da y0 a y1: serve per il cuneo e per il suo vuoto */
@@ -853,7 +875,7 @@ function rifaiScena(E){
   scene.add(modello);
   var g=ingombro(E.esp.parti,true);
   if(grid){scene.remove(grid)}
-  grid=new THREE.GridHelper(400,40,0x1f5a3a,0x12261d);grid.rotation.x=Math.PI/2;grid.position.z=g?g.z0-.02:0;
+  grid=new THREE.GridHelper(400,40,0x2f5f58,0x1a2027);grid.rotation.x=Math.PI/2;grid.position.z=g?g.z0-.02:0;
   grid.position.x=V.cx;grid.position.y=V.cy;
   grid.material.transparent=true;grid.material.opacity=.55;scene.add(grid);
   try{rifaiGizmo()}catch(err){if(window.console)console.warn('manipolatore non disegnato',err)}
@@ -990,7 +1012,7 @@ function disegnaQuote(){
   var el=document.getElementById('quote'),e=trova(S.sel),w=stage.clientWidth,h=stage.clientHeight,out='';
   if(e&&e.tipo==='corpo'&&w>0){
     var A=aabb3(parteDa(e)),lo=A.lo.slice(),hi=A.hi.slice(),cg=camGeom();   /* aabb3 e' gia' in coordinate scena */
-    var off=Math.max(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2])*.08+3,col=e.op==='sottrai'?'#ffb27a':'#00ff00';
+    var off=Math.max(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2])*.08+3,col=e.op==='sottrai'?'#e6b58a':'#5fb3a5';
     var linee=[
       {a:[lo[0],lo[1]-off,lo[2]],b:[hi[0],lo[1]-off,lo[2]],ta:[lo[0],lo[1],lo[2]],tb:[hi[0],lo[1],lo[2]],v:hi[0]-lo[0],n:'X'},
       {a:[hi[0]+off,lo[1],lo[2]],b:[hi[0]+off,hi[1],lo[2]],ta:[hi[0],lo[1],lo[2]],tb:[hi[0],hi[1],lo[2]],v:hi[1]-lo[1],n:'Y'},
@@ -1461,7 +1483,7 @@ function infoModello(){
   var p=m.p,G=geomCase(p),h='<div class="grp"><div class="tit">Quello che esce</div><div class="label" style="text-transform:none;letter-spacing:0">Guscio '+fmt(G.L)+' × '+fmt(G.Wg)+' × '+fmt(G.H)+' mm; lato basso '+fmt(G.H2)+' mm.</div>';
   if(G.br.L>0){
     var ok=G.libero>=2;
-    h+='<div class="label" style="text-transform:none;letter-spacing:0;color:'+(ok?'var(--green)':'#ff8a3d')+'">'+(ok?
+    h+='<div class="label" style="text-transform:none;letter-spacing:0;color:'+(ok?'var(--green)':'#e0904a')+'">'+(ok?
       'Sotto il display resta spazio per la scheda: '+fmt(G.libero)+' mm.':
       'La scheda tocca il display di '+fmt(-G.libero)+' mm. Alza il lato basso, aumenta l\'inclinazione o usa un display più sottile.')+'</div>';
     if(!ok)h+='<button class="btn sm" data-mx="alza">Alza il lato basso quanto serve ('+fmt(PRE(p.hf-G.libero+3))+' mm)</button>';
