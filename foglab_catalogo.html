@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catalogo Foglab 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#050807;--surf:#0b1210;--surf2:#101a17;--line:#1e2f29;--fg:#e8f5ee;--mut:#8fa99e;--green:#00ff00;--green-ink:#021a02;--orange:#ff6a00;--red:#ff5a5a;
+--f-display:"Chakra Petch","Arial Narrow",system-ui,sans-serif;--f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5;padding:16px max(16px,env(safe-area-inset-left,0px)) 40px}
+h2,h3{font-family:var(--f-display);margin:0}
+.intro{color:var(--mut);margin:0 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.chip,.btn{font-family:var(--f-mono);font-size:13px;color:var(--fg);background:var(--surf);border:1px solid var(--line);border-radius:6px;padding:9px 14px;cursor:pointer;min-height:40px}
+.chip[aria-pressed="true"]{background:var(--green);color:var(--green-ink);border-color:var(--green)}
+.btn.primary{background:var(--green);color:var(--green-ink);border-color:var(--green);font-weight:600}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.chip:focus-visible,.btn:focus-visible,.card:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:22px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:12px;cursor:pointer;text-align:left;color:inherit;font:inherit;display:flex;flex-direction:column;gap:8px}
+.card[aria-pressed="true"]{border-color:var(--green);box-shadow:0 0 0 1px var(--green)}
+.card canvas{width:100%;height:120px;display:block;background:var(--bg);border-radius:6px}
+.card h3{font-size:16px}
+.card .cat{font-family:var(--f-mono);font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.det{background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:16px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px}
+.det[hidden]{display:none}
+@media(max-width:760px){.det{grid-template-columns:1fr}}
+.stage{background:var(--bg);border:1px solid var(--line);border-radius:6px;position:relative}
+.stage canvas{width:100%;height:320px;display:block}
+.legenda{font-family:var(--f-mono);font-size:12px;color:var(--mut);display:flex;gap:16px;flex-wrap:wrap;margin:8px 0 0}
+.legenda i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.ing{font-family:var(--f-mono);font-size:13px;margin:10px 0 0;color:var(--fg)}
+.par{display:grid;grid-template-columns:1fr 92px;gap:6px 12px;align-items:center;margin:0 0 12px}
+.par label{font-size:14px;grid-column:1/-1}
+.par input[type=range]{width:100%;accent-color:#00ff00;min-height:28px}
+.par input[type=number]{width:100%;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:7px 8px;font-family:var(--f-mono);font-size:14px}
+.msg{margin:0 0 12px;padding:10px 12px;border-radius:6px;font-size:14px}
+.msg.err{border:1px solid var(--red);color:var(--red)}
+.msg.nota{border:1px solid var(--line);color:var(--mut)}
+.msg.ok{border:1px solid var(--green);color:var(--green)}
+.azioni{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 0}
+.vuoto{color:var(--mut);font-family:var(--f-mono);font-size:13px}
+</style>
+</head>
+<body>
+<h2>Catalogo di oggetti pronti</h2>
+<p class="intro">Scegli un oggetto, cambia le misure con i cursori e aprilo nel Costruttore 3D: lì lo guardi da ogni lato, lo modifichi a mano e lo ordini. Le misure iniziali sono solo un punto di partenza.</p>
+<div class="chips" id="chips" role="group" aria-label="Categorie"></div>
+<div class="grid" id="grid"></div>
+
+<section class="det" id="det" hidden aria-live="polite">
+  <div>
+    <div class="stage"><canvas id="big" aria-label="Anteprima dell'oggetto"></canvas></div>
+    <p class="legenda"><span><i style="background:#00ff00"></i>materiale</span><span><i style="background:#ff6a00"></i>tagli e fori</span></p>
+    <p class="ing" id="ing"></p>
+  </div>
+  <div>
+    <h3 id="dNome"></h3>
+    <p class="intro" id="dDesc" style="margin:6px 0 14px"></p>
+    <div id="pars"></div>
+    <div id="msgs"></div>
+    <div class="azioni">
+      <button class="btn primary" id="apri" type="button">Apri nel Costruttore</button>
+      <button class="btn" id="reset" type="button">Misure iniziali</button>
+    </div>
+    <p class="vuoto" id="stato" style="margin-top:10px"></p>
+  </div>
+</section>
+<p class="vuoto" id="errore" hidden></p>
+
+<script>
+(function(){
+"use strict";
+var CAT=null,SEL=null,VAL={},FILTRO='Tutti';
+var el=function(i){return document.getElementById(i)};
+
+/* ---------- espressioni: solo numeri, nomi dei parametri e poche funzioni ---------- */
+var FUN={cos:Math.cos,sin:Math.sin,rad:function(a){return a*Math.PI/180},min:Math.min,max:Math.max,sqrt:Math.sqrt,abs:Math.abs};
+var CACHE={};
+function ev(x,scope){
+  if(typeof x==='number')return x;
+  if(typeof x!=='string')return x;
+  if(!/^[0-9A-Za-z_+\-*\/().,<>=!&|\s]*$/.test(x))throw new Error('espressione non valida');
+  var js=x.replace(/\bor\b/g,'||').replace(/\band\b/g,'&&');
+  var ids=js.match(/[A-Za-z_][A-Za-z_0-9]*/g)||[];
+  ids.forEach(function(n){if(!(n in scope)&&!(n in FUN))throw new Error('nome sconosciuto: '+n)});
+  var names=Object.keys(scope).concat(Object.keys(FUN));
+  var k=names.join(',')+'|'+js;
+  var f=CACHE[k]||(CACHE[k]=new Function(names.join(','),'return ('+js+');'));
+  var args=Object.keys(scope).map(function(n){return scope[n]}).concat(Object.keys(FUN).map(function(n){return FUN[n]}));
+  return f.apply(null,args);
+}
+var TESTO={forma:1,asse:1,operazione:1,aperta:1};
+function R3(v){return Math.round(v*1000)/1000}
+function costruisci(o,val){
+  var parti=[];
+  o.parti.forEach(function(p){
+    if(p.se!==undefined&&!ev(p.se,val))return;
+    var q={};
+    Object.keys(p).forEach(function(k){
+      if(k==='se')return;
+      q[k]=TESTO[k]?p[k]:R3(+ev(p[k],val));
+    });
+    parti.push(q);
+  });
+  return parti;
+}
+function controlli(o,val){
+  var err=[];
+  (o.vincoli||[]).forEach(function(v){if(!ev(v.se,val))err.push(v.msg)});
+  return err;
+}
+
+/* ---------- anteprima isometrica a fili ---------- */
+function espandi(p){
+  var n=Math.max(1,Math.round(p.copie||1)),out=[];
+  for(var i=0;i<n;i++){var c=Object.assign({},p);c.x=p.x+i*(p.passo_x||0);c.y=p.y+i*(p.passo_y||0);c.z=p.z+i*(p.passo_z||0);out.push(c)}
+  return out;
+}
+function girazione(x,y,a){var r=a*Math.PI/180,c=Math.cos(r),s=Math.sin(r);return[x*c-y*s,x*s+y*c]}
+function caviParte(p){
+  var segs=[],pts=[];
+  function put(a){pts.push(a)}
+  function box(x0,x1,y0,y1,z0,z1,cx,cy,rot){
+    var c=[];
+    [x0,x1].forEach(function(x){[y0,y1].forEach(function(y){[z0,z1].forEach(function(z){
+      var r=girazione(x-cx,y-cy,rot);c.push([cx+r[0],cy+r[1],z]);
+    })})});
+    /* indici: bit2=x, bit1=y, bit0=z */
+    [[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]].forEach(function(e){segs.push([c[e[0]],c[e[1]]])});
+  }
+  var rot=p.rotazione||0;
+  if(p.forma==='parallelepipedo'||p.forma==='asola'){
+    box(p.x-p.lunghezza/2,p.x+p.lunghezza/2,p.y-p.larghezza/2,p.y+p.larghezza/2,p.z,p.z+p.altezza,p.x,p.y,rot);
+    if(p.parete>0){var t=p.parete;box(p.x-p.lunghezza/2+t,p.x+p.lunghezza/2-t,p.y-p.larghezza/2+t,p.y+p.larghezza/2-t,p.z+t,p.z+p.altezza,p.x,p.y,rot)}
+  }else if(p.forma==='cilindro'){
+    var N=28,r=p.diametro/2,asse=p.asse||'z',h=(asse==='z'?p.altezza:p.lunghezza),A=[],B=[],i,a,u,v,pa,pb;
+    for(i=0;i<N;i++){
+      a=2*Math.PI*i/N;u=r*Math.cos(a);v=r*Math.sin(a);
+      if(asse==='z'){pa=[u,v,0];pb=[u,v,h]}
+      else if(asse==='x'){pa=[-h/2,u,v];pb=[h/2,u,v]}
+      else{pa=[u,-h/2,v];pb=[u,h/2,v]}
+      [pa,pb].forEach(function(q,k){var g=girazione(q[0],q[1],rot);var w=[p.x+g[0],p.y+g[1],(asse==='z'?p.z:p.z)+q[2]];(k?B:A).push(w)});
+    }
+    for(i=0;i<N;i++){segs.push([A[i],A[(i+1)%N]]);segs.push([B[i],B[(i+1)%N]]);if(i%7===0)segs.push([A[i],B[i]])}
+  }else if(p.forma==='sfera'||p.forma==='cono'||p.forma==='calotta'||p.forma==='cuneo'){
+    var L=p.lunghezza||p.diametro,W=p.larghezza||p.diametro,H=p.altezza||p.diametro;
+    box(p.x-L/2,p.x+L/2,p.y-W/2,p.y+W/2,p.z,p.z+H,p.x,p.y,rot);
+  }
+  return segs;
+}
+function proietta(q){return[(q[0]-q[1])*0.866,(q[0]+q[1])*0.5-q[2]]}
+function disegna(cv,parti,piccolo){
+  var dpr=Math.min(window.devicePixelRatio||1,2),w=cv.clientWidth||300,h=cv.clientHeight||150;
+  cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+  var g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+  var lista=[];
+  parti.forEach(function(p){espandi(p).forEach(function(c){lista.push({op:p.operazione,segs:caviParte(c)})})});
+  var minx=1e9,miny=1e9,maxx=-1e9,maxy=-1e9;
+  lista.forEach(function(it){if(it.op==='sottrai')return;it.segs.forEach(function(s){s.forEach(function(q){var t=proietta(q);minx=Math.min(minx,t[0]);maxx=Math.max(maxx,t[0]);miny=Math.min(miny,t[1]);maxy=Math.max(maxy,t[1])})})});
+  if(minx>maxx)return;
+  var m=piccolo?10:24,sc=Math.min((w-2*m)/Math.max(1,maxx-minx),(h-2*m)/Math.max(1,maxy-miny));
+  var ox=(w-(maxx-minx)*sc)/2-minx*sc,oy=(h-(maxy-miny)*sc)/2-miny*sc;
+  g.lineWidth=piccolo?1:1.4;g.lineJoin='round';
+  ['unisci','sottrai'].forEach(function(op){
+    g.strokeStyle=op==='unisci'?'#00ff00':'#ff6a00';g.globalAlpha=op==='unisci'?0.9:0.95;
+    g.beginPath();
+    lista.forEach(function(it){if(it.op!==op)return;it.segs.forEach(function(s){var a=proietta(s[0]),b=proietta(s[1]);g.moveTo(a[0]*sc+ox,a[1]*sc+oy);g.lineTo(b[0]*sc+ox,b[1]*sc+oy)})});
+    g.stroke();
+  });
+  g.globalAlpha=1;
+}
+function ingombro(parti){
+  var mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
+  parti.forEach(function(p){
+    if(p.operazione==='sottrai')return;
+    espandi(p).forEach(function(c){caviParte(c).forEach(function(s){s.forEach(function(q){for(var i=0;i<3;i++){mn[i]=Math.min(mn[i],q[i]);mx[i]=Math.max(mx[i],q[i])}})})});
+  });
+  return mn[0]>mx[0]?null:[mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]];
+}
+
+/* ---------- controlli di sistema (gli stessi limiti del Costruttore) ---------- */
+function limiti(parti){
+  var L=CAT.limiti,e=[],tot=0;
+  parti.forEach(function(p){
+    tot+=Math.max(1,Math.round(p.copie||1));
+    ['lunghezza','larghezza','altezza','diametro'].forEach(function(k){if(p[k]!==undefined&&(p[k]<L.dim[0]||p[k]>L.dim[1]))e.push('Una misura ('+k+' = '+p[k]+' mm) è fuori dal limite '+L.dim[0]+'–'+L.dim[1]+' mm del Costruttore.')});
+    if(p.x<L.xy[0]||p.x>L.xy[1]||p.y<L.xy[0]||p.y>L.xy[1]||p.z<L.z[0]||p.z>L.z[1])e.push('Una parte esce dall\'area di lavoro del Costruttore.');
+  });
+  if(parti.length>L.parti)e.push('Troppe parti per il Costruttore (massimo '+L.parti+').');
+  if(tot>2*L.parti)e.push('Troppe copie per il Costruttore.');
+  var g=ingombro(parti);if(g&&Math.max(g[0],g[1],g[2])>250.01)e.push('Il pezzo supera i 250 mm di ingombro che il Costruttore accetta.');
+  return e.filter(function(x,i,a){return a.indexOf(x)===i});
+}
+
+/* ---------- interfaccia ---------- */
+function iniziali(o){var v={};o.parametri.forEach(function(p){v[p.id]=p.valore});return v}
+function schede(){
+  var cats=['Tutti'];CAT.oggetti.forEach(function(o){if(cats.indexOf(o.categoria)<0)cats.push(o.categoria)});
+  el('chips').innerHTML='';
+  cats.forEach(function(c){
+    var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=c;b.setAttribute('aria-pressed',c===FILTRO?'true':'false');
+    b.addEventListener('click',function(){FILTRO=c;schede()});el('chips').appendChild(b);
+  });
+  var g=el('grid');g.innerHTML='';
+  CAT.oggetti.forEach(function(o){
+    if(FILTRO!=='Tutti'&&o.categoria!==FILTRO)return;
+    var b=document.createElement('button');b.type='button';b.className='card';b.setAttribute('aria-pressed',SEL&&SEL.id===o.id?'true':'false');
+    b.innerHTML='<canvas aria-hidden="true"></canvas><span class="cat"></span><h3></h3>';
+    b.querySelector('.cat').textContent=o.categoria;b.querySelector('h3').textContent=o.nome;
+    b.addEventListener('click',function(){scegli(o.id)});
+    g.appendChild(b);
+    try{disegna(b.querySelector('canvas'),costruisci(o,iniziali(o)),true)}catch(e){}
+  });
+}
+function scegli(id){
+  SEL=CAT.oggetti.filter(function(o){return o.id===id})[0];VAL=iniziali(SEL);
+  el('det').hidden=false;el('dNome').textContent=SEL.nome;el('dDesc').textContent=SEL.descrizione;
+  var box=el('pars');box.innerHTML='';
+  SEL.parametri.forEach(function(p){
+    var d=document.createElement('div');d.className='par';
+    var lab=document.createElement('label');lab.textContent=p.etichetta+(p.id==='N'?'':' (mm)');lab.setAttribute('for','n_'+p.id);
+    var r=document.createElement('input');r.type='range';r.min=p.min;r.max=p.max;r.step=p.passo;r.value=p.valore;r.setAttribute('aria-label',p.etichetta);
+    var n=document.createElement('input');n.type='number';n.id='n_'+p.id;n.min=p.min;n.max=p.max;n.step=p.passo;n.value=p.valore;
+    function imposta(v){v=+v;if(!isFinite(v))return;v=Math.max(p.min,Math.min(p.max,v));VAL[p.id]=v;r.value=v;if(document.activeElement!==n)n.value=v;aggiorna()}
+    r.addEventListener('input',function(){imposta(r.value)});
+    n.addEventListener('input',function(){if(n.value!=='')imposta(n.value)});
+    n.addEventListener('change',function(){n.value=VAL[p.id]});
+    d.appendChild(lab);d.appendChild(r);d.appendChild(n);box.appendChild(d);
+  });
+  schede();aggiorna();
+  el('det').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function aggiorna(){
+  if(!SEL)return;
+  var m=el('msgs');m.innerHTML='';
+  var parti,err=[];
+  try{err=controlli(SEL,VAL);parti=costruisci(SEL,VAL)}catch(e){err=['Errore nei dati dell\'oggetto: '+e.message];parti=[]}
+  if(parti.length)err=err.concat(limiti(parti));
+  err.forEach(function(t){var d=document.createElement('div');d.className='msg err';d.textContent=t;m.appendChild(d)});
+  if(!err.length){var ok=document.createElement('div');ok.className='msg ok';ok.textContent='Misure compatibili: puoi aprirlo nel Costruttore.';m.appendChild(ok)}
+  if(SEL.nota){var n=document.createElement('div');n.className='msg nota';n.textContent=SEL.nota;m.appendChild(n)}
+  el('apri').disabled=err.length>0||!parti.length;
+  var g=parti.length?ingombro(parti):null;
+  el('ing').textContent=g?('Ingombro: '+g.map(function(x){return Math.round(x*10)/10}).join(' × ')+' mm (X × Y × Z)'):'';
+  if(parti.length)disegna(el('big'),parti,false);
+}
+el('apri').addEventListener('click',function(){
+  if(!SEL)return;
+  var parti;try{parti=costruisci(SEL,VAL)}catch(e){return}
+  if(window.parent&&window.parent!==window){
+    window.parent.postMessage({fog:'apri',parti:parti,nome:SEL.nome},'*');
+    el('stato').textContent='Aperto nel Costruttore.';
+  }else{el('stato').textContent='Apri questa pagina dalla scheda Catalogo di Foglab 3D per usare il Costruttore.'}
+});
+el('reset').addEventListener('click',function(){if(SEL)scegli(SEL.id)});
+window.addEventListener('resize',function(){if(CAT){schede();aggiorna()}});
+
+function avvisa(){try{if(parent!==window)parent.postMessage({fog:'altezza',h:document.documentElement.scrollHeight},'*')}catch(x){}}
+fetch('catalogo.json?v='+Date.now()).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(c){
+  CAT=c;schede();
+  try{parent.postMessage({fog:'pronto'},'*');if(window.ResizeObserver)new ResizeObserver(avvisa).observe(document.body);avvisa()}catch(x){}
+}).catch(function(e){var t=el('errore');t.hidden=false;t.textContent='Non riesco a caricare il catalogo ('+e.message+'). Ricarica la pagina con Ctrl+F5.'});
+})();
+</script>
+</body>
+</html>

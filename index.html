@@ -113,7 +113,7 @@ textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-rad
 .modi button[aria-selected="true"]{background:var(--green);color:var(--green-ink);border-color:var(--green)}
 .modo{display:flex;flex-direction:column;gap:28px}
 .modo[hidden]{display:none}
-#fCost,#fScafi,#fAero{width:100%;height:900px;border:1px solid var(--line);border-radius:6px;background:var(--bg);display:block}
+#fCost,#fScafi,#fAero,#fCat{width:100%;height:900px;border:1px solid var(--line);border-radius:6px;background:var(--bg);display:block}
 .esempi{display:flex;gap:6px;flex-wrap:wrap}
 .esempi .btn{font-size:11px;padding:5px 9px}
 .nota-costr{color:var(--mut);font-size:13px;font-family:var(--f-mono)}
@@ -137,6 +137,7 @@ footer{color:var(--mut);font-size:12.5px;font-family:var(--f-mono);line-height:1
 
   <nav class="modi" id="modi" role="tablist" aria-label="Come vuoi lavorare">
     <button type="button" role="tab" id="tabDescrivi" aria-selected="true" data-modo="descrivi">Descrivi e controlla</button>
+    <button type="button" role="tab" id="tabCatalogo" aria-selected="false" data-modo="catalogo">Catalogo</button>
     <button type="button" role="tab" id="tabCostruisci" aria-selected="false" data-modo="costruisci">Costruisci in 3D</button>
     <button type="button" role="tab" id="tabScafi" aria-selected="false" data-modo="scafi">Barche e galleggiamento</button>
     <button type="button" role="tab" id="tabAero" aria-selected="false" data-modo="aero">Ali e travi</button>
@@ -198,6 +199,10 @@ footer{color:var(--mut);font-size:12.5px;font-family:var(--f-mono);line-height:1
     <span class="badge">In arrivo</span>
   </section>
 
+  </div>
+
+  <div class="modo" id="modoCatalogo" hidden>
+    <iframe id="fCat" title="Catalogo di oggetti pronti" data-src="foglab_catalogo.html"></iframe>
   </div>
 
   <div class="modo" id="modoCostruisci" hidden>
@@ -1181,7 +1186,11 @@ var COSTR={pronto:false,coda:null};
 function mostraModo(m){
   var d=document.getElementById('modoDescrivi'),c=document.getElementById('modoCostruisci'),f=document.getElementById('fCost'),
       sc=document.getElementById('modoScafi'),fs=document.getElementById('fScafi'),
-      ae=document.getElementById('modoAero'),fa=document.getElementById('fAero');
+      ae=document.getElementById('modoAero'),fa=document.getElementById('fAero'),
+      ca=document.getElementById('modoCatalogo'),fc=document.getElementById('fCat');
+  ca.hidden=(m!=='catalogo');
+  document.getElementById('tabCatalogo').setAttribute('aria-selected',m==='catalogo'?'true':'false');
+  if(m==='catalogo'&&!fc.getAttribute('src'))fc.setAttribute('src',fc.getAttribute('data-src')+'?v='+Date.now());
   d.hidden=(m!=='descrivi');c.hidden=(m!=='costruisci');sc.hidden=(m!=='scafi');ae.hidden=(m!=='aero');
   document.getElementById('tabAero').setAttribute('aria-selected',m==='aero'?'true':'false');
   if(m==='aero'&&!fa.getAttribute('src'))fa.setAttribute('src',fa.getAttribute('data-src')+'?v='+Date.now());
@@ -1217,7 +1226,16 @@ document.getElementById('modi').addEventListener('click',function(ev){
   var b=ev.target.closest('button[data-modo]');if(b)mostraModo(b.getAttribute('data-modo'));
 });
 window.addEventListener('message',function(ev){
-  var m=ev.data,f=document.getElementById('fCost'),fs=document.getElementById('fScafi'),fa=document.getElementById('fAero');
+  var m=ev.data,f=document.getElementById('fCost'),fs=document.getElementById('fScafi'),fa=document.getElementById('fAero'),fc=document.getElementById('fCat');
+  if(m&&fc&&ev.source===fc.contentWindow){
+    if(m.fog==='apri'&&Array.isArray(m.parti)&&m.parti.length<=80){
+      var nc=document.getElementById('notaCostr');
+      if(nc)nc.textContent='Oggetto dal catalogo'+(m.nome?(': '+String(m.nome).slice(0,80)):'')+'. Lo puoi guardare da ogni lato, correggere a mano e ordinare.';
+      COSTR.daCatalogo=true;apriCostruttore(m.parti);
+    }
+    else if(m.fog==='altezza'&&m.h>0){fc.style.height=Math.max(600,Math.min(4000,Math.ceil(m.h)+4))+'px'}
+    return;
+  }
   if(m&&fa&&ev.source===fa.contentWindow){
     if(m.fog==='pronto'){AERO.pronto=true;if(AERO.coda!=null){inviaAero(AERO.coda);AERO.coda=null}}
     else if(m.fog==='altezza'&&m.h>0){fa.style.height=Math.max(700,Math.min(3500,Math.ceil(m.h)+4))+'px'}
@@ -1233,6 +1251,7 @@ window.addEventListener('message',function(ev){
   else if(m.fog==='altezza'&&m.h>0){f.style.height=Math.max(700,Math.min(3000,Math.ceil(m.h)+4))+'px'}
   else if(m.fog==='caricato'){
     var n=document.getElementById('notaCostr');
+    if(COSTR.daCatalogo){COSTR.daCatalogo=false;return}
     n.textContent=m.saltate?('Pezzo caricato dalla tua descrizione. '+m.saltate+' parte/i (per esempio una scritta) non si possono ancora mostrare qui e non sono state caricate.'):
       'Pezzo caricato dalla tua descrizione: puoi correggerlo a mano. Muovi, ruota e taglia i pezzi nello spazio 3D.';
   }

@@ -1,0 +1,1011 @@
+{
+ "versione": 1,
+ "unita": "mm",
+ "limiti": {
+  "dim": [
+   2,
+   250
+  ],
+  "xy": [
+   -200,
+   200
+  ],
+  "z": [
+   -100,
+   200
+  ],
+  "parti": 40
+ },
+ "oggetti": [
+  {
+   "id": "staffa_croce",
+   "categoria": "Soffitto e lampadari",
+   "nome": "Staffa a croce con anello",
+   "descrizione": "Due bracci incrociati da fissare al soffitto con 4 viti e un anello al centro da cui far scendere un tirante o un cavo.",
+   "nota": "Si stampa a faccia in giù, senza supporti. Materiale consigliato: PETG. Per un oggetto appeso serve sempre anche un cavo di sicurezza.",
+   "parametri": [
+    {
+     "id": "L",
+     "etichetta": "Lunghezza dei bracci",
+     "valore": 120,
+     "min": 60,
+     "max": 240,
+     "passo": 1
+    },
+    {
+     "id": "W",
+     "etichetta": "Larghezza dei bracci",
+     "valore": 16,
+     "min": 8,
+     "max": 40,
+     "passo": 1
+    },
+    {
+     "id": "T",
+     "etichetta": "Spessore",
+     "valore": 5,
+     "min": 2,
+     "max": 15,
+     "passo": 0.5
+    },
+    {
+     "id": "H",
+     "etichetta": "Altezza dell'anello",
+     "valore": 15,
+     "min": 4,
+     "max": 60,
+     "passo": 1
+    },
+    {
+     "id": "D_EXT",
+     "etichetta": "Anello: diametro esterno",
+     "valore": 40,
+     "min": 20,
+     "max": 100,
+     "passo": 1
+    },
+    {
+     "id": "D_INT",
+     "etichetta": "Anello: diametro interno",
+     "valore": 30,
+     "min": 10,
+     "max": 95,
+     "passo": 1
+    },
+    {
+     "id": "D_FORO",
+     "etichetta": "Fori viti: diametro",
+     "valore": 4.5,
+     "min": 2,
+     "max": 10,
+     "passo": 0.5
+    },
+    {
+     "id": "DIST",
+     "etichetta": "Fori viti: distanza dalla punta",
+     "valore": 10,
+     "min": 5,
+     "max": 40,
+     "passo": 1
+    },
+    {
+     "id": "D_CAVO",
+     "etichetta": "Foro centrale (0 = nessuno)",
+     "valore": 8,
+     "min": 0,
+     "max": 30,
+     "passo": 1
+    }
+   ],
+   "vincoli": [
+    {
+     "se": "D_INT < D_EXT - 3",
+     "msg": "Il diametro interno deve essere almeno 3 mm più piccolo di quello esterno."
+    },
+    {
+     "se": "D_EXT < L - 20",
+     "msg": "L'anello è troppo grande rispetto ai bracci."
+    },
+    {
+     "se": "L/2 - DIST - D_FORO/2 > D_EXT/2 + 2",
+     "msg": "I fori delle viti toccano l'anello: allunga i bracci o avvicina i fori alle punte."
+    },
+    {
+     "se": "DIST > D_FORO/2 + 2",
+     "msg": "I fori delle viti sono troppo vicini alla punta."
+    },
+    {
+     "se": "D_FORO < W - 4",
+     "msg": "Il foro delle viti è troppo grande per la larghezza dei bracci."
+    },
+    {
+     "se": "D_CAVO == 0 or (D_CAVO >= 2 and D_CAVO < D_INT - 2)",
+     "msg": "Il foro centrale deve essere 0 oppure tra 2 mm e il diametro interno meno 2."
+    }
+   ],
+   "parti": [
+    {
+     "forma": "parallelepipedo",
+     "lunghezza": "L",
+     "larghezza": "W",
+     "altezza": "T",
+     "x": "0",
+     "y": "0",
+     "z": "0",
+     "rotazione": "0",
+     "operazione": "unisci"
+    },
+    {
+     "forma": "parallelepipedo",
+     "lunghezza": "L",
+     "larghezza": "W",
+     "altezza": "T",
+     "x": "0",
+     "y": "0",
+     "z": "0",
+     "rotazione": "90",
+     "operazione": "unisci"
+    },
+    {
+     "forma": "cilindro",
+     "asse": "z",
+     "diametro": "D_EXT",
+     "x": "0",
+     "y": "0",
+     "z": "T",
+     "rotazione": "0",
+     "operazione": "unisci",
+     "altezza": "H"
+    },
+    {
+     "forma": "cilindro",
+     "asse": "z",
+     "diametro": "D_INT",
+     "x": "0",
+     "y": "0",
+     "z": "T",
+     "rotazione": "0",
+     "operazione": "sottrai",
+     "altezza": "H+1"
+    },
+    {
+     "forma": "cilindro",
+     "asse": "z",
+     "diametro": "D_CAVO",
+     "x": "0",
+     "y": "0",
+     "z": "-1",
+     "rotazione": "0",
+     "operazione": "sottrai",
+     "altezza": "T+H+2",
+     "se": "D_CAVO >= 2"
+    },
+    {
+     "forma": "cilindro",
+     "asse": "z",
+     "diametro": "D_FORO",
+     "x": "L/2-DIST",
+     "y": "0",
+     "z": "-1",
+     "rotazione": "0",
+     "operazione": "sottrai",
+     "altezza": "T+2"
+    },
+    {
+     "forma": "cilindro",
+     "asse": "z",
+     "diametro": "D_FORO",
+     "x": "-(L/2-DIST)",
+     "y": "0",
+     "z": "-1",
+     "rotazione": "0",
+     "operazione": "sottrai",
+     "altezza": "T+2"
+    },
+    {
+     "forma": "cilindro",
+     "asse": "z",
+     "diametro": "D_FORO",
+     "x": "0",
+     "y": "L/2-DIST",
+     "z": "-1",
+     "rotazione": "0",
+     "operazione": "sottrai",
+     "altezza": "T+2"
+    },
+    {
+     "forma": "cilindro",
+     "asse": "z",
+     "diametro": "D_FORO",
+     "x": "0",
+     "y": "-(L/2-DIST)",
+     "z": "-1",
+     "rotazione": "0",
+     "operazione": "sottrai",
+     "altezza": "T+2"
+    }
+   ]
+  },
+  {
+   "id": "rosone_3_fori",
+   "categoria": "Soffitto e lampadari",
+   "nome": "Rosone a soffitto con 3 fori per i cavi",
+   "descrizione": "Disco da fissare al soffitto con tre fori a 120° per far passare i cavi di sospensione in nylon, e un foro centrale per il cavo di alimentazione.",
+   "nota": "Solo parte meccanica: cavi in nylon, lampada e impianto elettrico non sono inclusi. Il collegamento elettrico va fatto da un professionista.",
+   "parametri": [
+    {
+     "id": "D",
+     "etichetta": "Diametro del rosone",
+     "valore": 100,
+     "min": 60,
+     "max": 240,
+     "passo": 1
+    },
+    {
+     "id": "H",
+     "etichetta": "Spessore",
+     "valore": 8,
+     "min": 3,
+     "max": 30,
+     "passo": 1
+    },
+    {
+     "id": "R",
+     "etichetta": "Fori cavi: distanza dal centro",
+     "valore": 35,
+     "min": 10,
+     "max": 110,
+     "passo": 1
+    },
+    {
+     "id": "D_CAVI",
+     "etichetta": "Fori cavi: diametro",
+     "valore": 5,
+     "min": 2,
+     "max": 12,
+     "passo": 0.5
+    },
+    {
+     "id": "D_CENTRO",
+     "etichetta": "Foro centrale (0 = nessuno)",
+     "valore": 10,
+     "min": 0,
+     "max": 40,
+     "passo": 1
+    }
+   ],
+   "vincoli": [
+    {
+     "se": "R + D_CAVI/2 < D/2 - 4",
+     "msg": "I fori dei cavi sono troppo vicini al bordo del rosone."
+    },
+    {
+     "se": "D_CENTRO == 0 or (D_CENTRO >= 2 and R - D_CAVI/2 > D_CENTRO/2 + 3)",
+     "msg": "Il foro centrale è troppo grande o troppo vicino ai fori dei cavi (0 = nessun foro)."
+    }
+   ],
+   "parti": [
+    {
+     "forma": "cilindro",
+     "asse": "z",
+     "diametro": "D",
+     "x": "0",
+     "y": "0",
+     "z": "0",
+     "rotazione": "0",
+     "operazione": "unisci",
+     "altezza": "H"
+    },
+    {
+     "forma": "cilindro",
+     "asse": "z",
+     "diametro": "D_CAVI",
+     "x": "(R)*cos(rad(90))",
+     "y": "(R)*sin(rad(90))",
+     "z": "-1",
+     "rotazione": "0",
+     "operazione": "sottrai",
+     "altezza": "H+2"
+    },
+    {
+     "forma": "cilindro",
+     "asse": "z",
+     "diametro": "D_CAVI",
+     "x": "(R)*cos(rad(210))",
+     "y": "(R)*sin(rad(210))",
+     "z": "-1",
+     "rotazione": "0",
+     "operazione": "sottrai",
+     "altezza": "H+2"
+    },
+    {
+     "forma": "cilindro",
+     "asse": "z",
+     "diametro": "D_CAVI",
+     "x": "(R)*cos(rad(330))",
+     "y": "(R)*sin(rad(330))",
+     "z": "-1",
+     "rotazione": "0",
+     "operazione": "sottrai",
+     "altezza": "H+2"
+    },
+    {
+     "forma": "cilindro",
+     "asse": "z",
+     "diametro": "D_CENTRO",
+     "x": "0",
+     "y": "0",
+     "z": "-1",
+     "rotazione": "0",
+     "operazione": "sottrai",
+     "altezza": "H+2",
+     "se": "D_CENTRO >= 2"
+    }
+   ]
+  },
+  {
+   "id": "anello_3_fori",
+   "categoria": "Soffitto e lampadari",
+   "nome": "Anello portacavi con 3 fori",
+   "descrizione": "Anello piatto con tre fori a 120° dove si annodano i tre cavi in nylon: serve a tenere in piano un disco o un anello luminoso.",
+   "nota": "Solo parte meccanica. Il Costruttore arriva a 250 mm di diametro: per anelli più grandi serve il file da stampare in più parti. I cavi in nylon e l'impianto non sono inclusi.",
+   "parametri": [
+    {
+     "id": "D_EXT",
+     "etichetta": "Diametro esterno",
+     "valore": 200,
+     "min": 60,
+     "max": 240,
+     "passo": 1
+    },
+    {
+     "id": "D_INT",
+     "etichetta": "Diametro interno",
+     "valore": 160,
+     "min": 20,
+     "max": 230,
+     "passo": 1
+    },
+    {
+     "id": "H",
+     "etichetta": "Spessore",
+     "valore": 6,
+     "min": 3,
+     "max": 30,
+     "passo": 1
+    },
+    {
+     "id": "D_CAVI",
+     "etichetta": "Fori cavi: diametro",
+     "valore": 5,
+     "min": 2,
+     "max": 12,
+     "passo": 0.5
+    }
+   ],
+   "vincoli": [
+    {
+     "se": "(D_EXT - D_INT)/2 > D_CAVI + 6",
+     "msg": "La fascia dell'anello è troppo stretta per i fori: aumenta il diametro esterno o diminuisci quello interno."
+    }
+   ],
+   "parti": [
+    {
+     "forma": "cilindro",
+     "asse": "z",
+     "diametro": "D_EXT",
+     "x": "0",
+     "y": "0",
+     "z": "0",
+     "rotazione": "0",
+     "operazione": "unisci",
+     "altezza": "H"
+    },
+    {
+     "forma": "cilindro",
+     "asse": "z",
+     "diametro": "D_INT",
+     "x": "0",
+     "y": "0",
+     "z": "-1",
+     "rotazione": "0",
+     "operazione": "sottrai",
+     "altezza": "H+2"
+    },
+    {
+     "forma": "cilindro",
+     "asse": "z",
+     "diametro": "D_CAVI",
+     "x": "((D_EXT+D_INT)/4)*cos(rad(90))",
+     "y": "((D_EXT+D_INT)/4)*sin(rad(90))",
+     "z": "-1",
+     "rotazione": "0",
+     "operazione": "sottrai",
+     "altezza": "H+2"
+    },
+    {
+     "forma": "cilindro",
+     "asse": "z",
+     "diametro": "D_CAVI",
+     "x": "((D_EXT+D_INT)/4)*cos(rad(210))",
+     "y": "((D_EXT+D_INT)/4)*sin(rad(210))",
+     "z": "-1",
+     "rotazione": "0",
+     "operazione": "sottrai",
+     "altezza": "H+2"
+    },
+    {
+     "forma": "cilindro",
+     "asse": "z",
+     "diametro": "D_CAVI",
+     "x": "((D_EXT+D_INT)/4)*cos(rad(330))",
+     "y": "((D_EXT+D_INT)/4)*sin(rad(330))",
+     "z": "-1",
+     "rotazione": "0",
+     "operazione": "sottrai",
+     "altezza": "H+2"
+    }
+   ]
+  },
+  {
+   "id": "piastra_fori",
+   "categoria": "Piastre e staffe",
+   "nome": "Piastra con fori in fila",
+   "descrizione": "Piastra rettangolare con una fila di fori passanti a passo costante, centrati in lunghezza e in larghezza.",
+   "nota": "I fori sono sulla mezzeria della larghezza. Per distanze diverse dai bordi apri il pezzo nel Costruttore e spostali.",
+   "parametri": [
+    {
+     "id": "L",
+     "etichetta": "Lunghezza",
+     "valore": 240,
+     "min": 30,
+     "max": 250,
+     "passo": 1
+    },
+    {
+     "id": "W",
+     "etichetta": "Larghezza",
+     "valore": 40,
+     "min": 10,
+     "max": 250,
+     "passo": 1
+    },
+    {
+     "id": "T",
+     "etichetta": "Spessore",
+     "valore": 7,
+     "min": 2,
+     "max": 30,
+     "passo": 0.5
+    },
+    {
+     "id": "D",
+     "etichetta": "Diametro dei fori",
+     "valore": 6,
+     "min": 2,
+     "max": 30,
+     "passo": 0.5
+    },
+    {
+     "id": "N",
+     "etichetta": "Numero di fori",
+     "valore": 6,
+     "min": 1,
+     "max": 12,
+     "passo": 1
+    },
+    {
+     "id": "PASSO",
+     "etichetta": "Passo tra i fori",
+     "valore": 40,
+     "min": 5,
+     "max": 100,
+     "passo": 1
+    }
+   ],
+   "vincoli": [
+    {
+     "se": "PASSO*(N-1) + D < L - 6",
+     "msg": "I fori non stanno nella lunghezza: riduci numero o passo."
+    },
+    {
+     "se": "D < W - 4",
+     "msg": "Il foro è troppo grande per la larghezza."
+    },
+    {
+     "se": "N == 1 or PASSO > D + 2",
+     "msg": "Il passo deve essere più grande del diametro del foro."
+    }
+   ],
+   "parti": [
+    {
+     "forma": "parallelepipedo",
+     "lunghezza": "L",
+     "larghezza": "W",
+     "altezza": "T",
+     "x": "0",
+     "y": "0",
+     "z": "0",
+     "rotazione": "0",
+     "operazione": "unisci"
+    },
+    {
+     "forma": "cilindro",
+     "asse": "z",
+     "diametro": "D",
+     "x": "-PASSO*(N-1)/2",
+     "y": "0",
+     "z": "-1",
+     "rotazione": "0",
+     "operazione": "sottrai",
+     "altezza": "T+2",
+     "copie": "N",
+     "passo_x": "PASSO"
+    }
+   ]
+  },
+  {
+   "id": "targa_2_fori",
+   "categoria": "Piastre e staffe",
+   "nome": "Targa con 2 fori",
+   "descrizione": "Targa rettangolare con un foro per lato, per appenderla o avvitarla a muro. Il testo si aggiunge con le schede dedicate.",
+   "nota": "",
+   "parametri": [
+    {
+     "id": "L",
+     "etichetta": "Lunghezza",
+     "valore": 160,
+     "min": 40,
+     "max": 250,
+     "passo": 1
+    },
+    {
+     "id": "W",
+     "etichetta": "Altezza della targa",
+     "valore": 60,
+     "min": 20,
+     "max": 250,
+     "passo": 1
+    },
+    {
+     "id": "T",
+     "etichetta": "Spessore",
+     "valore": 4,
+     "min": 2,
+     "max": 15,
+     "passo": 0.5
+    },
+    {
+     "id": "D",
+     "etichetta": "Diametro dei fori",
+     "valore": 6,
+     "min": 2,
+     "max": 20,
+     "passo": 0.5
+    },
+    {
+     "id": "DIST",
+     "etichetta": "Distanza dei fori dal bordo",
+     "valore": 12,
+     "min": 5,
+     "max": 60,
+     "passo": 1
+    }
+   ],
+   "vincoli": [
+    {
+     "se": "DIST > D/2 + 3",
+     "msg": "I fori sono troppo vicini al bordo."
+    },
+    {
+     "se": "L/2 - DIST > D",
+     "msg": "I due fori sono troppo vicini tra loro."
+    },
+    {
+     "se": "D < W - 6",
+     "msg": "Il foro è troppo grande per la targa."
+    }
+   ],
+   "parti": [
+    {
+     "forma": "parallelepipedo",
+     "lunghezza": "L",
+     "larghezza": "W",
+     "altezza": "T",
+     "x": "0",
+     "y": "0",
+     "z": "0",
+     "rotazione": "0",
+     "operazione": "unisci"
+    },
+    {
+     "forma": "cilindro",
+     "asse": "z",
+     "diametro": "D",
+     "x": "L/2-DIST",
+     "y": "0",
+     "z": "-1",
+     "rotazione": "0",
+     "operazione": "sottrai",
+     "altezza": "T+2"
+    },
+    {
+     "forma": "cilindro",
+     "asse": "z",
+     "diametro": "D",
+     "x": "-(L/2-DIST)",
+     "y": "0",
+     "z": "-1",
+     "rotazione": "0",
+     "operazione": "sottrai",
+     "altezza": "T+2"
+    }
+   ]
+  },
+  {
+   "id": "staffa_L",
+   "categoria": "Piastre e staffe",
+   "nome": "Staffa a L con un foro per braccio",
+   "descrizione": "Staffa a L: una base orizzontale e una parete verticale, ognuna con un foro per la vite.",
+   "nota": "",
+   "parametri": [
+    {
+     "id": "L",
+     "etichetta": "Lunghezza della base",
+     "valore": 50,
+     "min": 20,
+     "max": 150,
+     "passo": 1
+    },
+    {
+     "id": "W",
+     "etichetta": "Larghezza",
+     "valore": 30,
+     "min": 10,
+     "max": 100,
+     "passo": 1
+    },
+    {
+     "id": "H",
+     "etichetta": "Altezza della parete",
+     "valore": 40,
+     "min": 15,
+     "max": 150,
+     "passo": 1
+    },
+    {
+     "id": "T",
+     "etichetta": "Spessore",
+     "valore": 4,
+     "min": 2,
+     "max": 15,
+     "passo": 0.5
+    },
+    {
+     "id": "D",
+     "etichetta": "Diametro dei fori",
+     "valore": 5,
+     "min": 2,
+     "max": 15,
+     "passo": 0.5
+    }
+   ],
+   "vincoli": [
+    {
+     "se": "D < W - 6",
+     "msg": "Il foro è troppo grande per la larghezza."
+    },
+    {
+     "se": "D < L - T - 6",
+     "msg": "Il foro della base non sta: allunga la base."
+    },
+    {
+     "se": "D < H - T - 6",
+     "msg": "Il foro della parete non sta: alza la parete."
+    }
+   ],
+   "parti": [
+    {
+     "forma": "parallelepipedo",
+     "lunghezza": "L",
+     "larghezza": "W",
+     "altezza": "T",
+     "x": "0",
+     "y": "0",
+     "z": "0",
+     "rotazione": "0",
+     "operazione": "unisci"
+    },
+    {
+     "forma": "parallelepipedo",
+     "lunghezza": "T",
+     "larghezza": "W",
+     "altezza": "H",
+     "x": "-L/2+T/2",
+     "y": "0",
+     "z": "0",
+     "rotazione": "0",
+     "operazione": "unisci"
+    },
+    {
+     "forma": "cilindro",
+     "asse": "z",
+     "diametro": "D",
+     "x": "T/2",
+     "y": "0",
+     "z": "-1",
+     "rotazione": "0",
+     "operazione": "sottrai",
+     "altezza": "T+2"
+    },
+    {
+     "forma": "cilindro",
+     "asse": "x",
+     "diametro": "D",
+     "x": "-L/2+T/2",
+     "y": "0",
+     "z": "(H+T)/2",
+     "rotazione": "0",
+     "operazione": "sottrai",
+     "lunghezza": "T+2"
+    }
+   ]
+  },
+  {
+   "id": "staffa_U",
+   "categoria": "Piastre e staffe",
+   "nome": "Staffa a U con fori",
+   "descrizione": "Staffa a U: una base con due pareti, un foro nella base e un foro in ogni parete.",
+   "nota": "",
+   "parametri": [
+    {
+     "id": "L",
+     "etichetta": "Larghezza esterna",
+     "valore": 40,
+     "min": 20,
+     "max": 150,
+     "passo": 1
+    },
+    {
+     "id": "W",
+     "etichetta": "Profondità",
+     "valore": 20,
+     "min": 10,
+     "max": 100,
+     "passo": 1
+    },
+    {
+     "id": "H",
+     "etichetta": "Altezza delle pareti",
+     "valore": 30,
+     "min": 15,
+     "max": 150,
+     "passo": 1
+    },
+    {
+     "id": "T",
+     "etichetta": "Spessore",
+     "valore": 3,
+     "min": 2,
+     "max": 15,
+     "passo": 0.5
+    },
+    {
+     "id": "D",
+     "etichetta": "Diametro dei fori",
+     "valore": 5,
+     "min": 2,
+     "max": 15,
+     "passo": 0.5
+    }
+   ],
+   "vincoli": [
+    {
+     "se": "L > 2*T + D + 6",
+     "msg": "La U è troppo stretta per il foro della base."
+    },
+    {
+     "se": "D < W - 6",
+     "msg": "Il foro è troppo grande per la profondità."
+    },
+    {
+     "se": "D < H - T - 6",
+     "msg": "Il foro della parete non sta: alza le pareti."
+    }
+   ],
+   "parti": [
+    {
+     "forma": "parallelepipedo",
+     "lunghezza": "L",
+     "larghezza": "W",
+     "altezza": "T",
+     "x": "0",
+     "y": "0",
+     "z": "0",
+     "rotazione": "0",
+     "operazione": "unisci"
+    },
+    {
+     "forma": "parallelepipedo",
+     "lunghezza": "T",
+     "larghezza": "W",
+     "altezza": "H",
+     "x": "L/2-T/2",
+     "y": "0",
+     "z": "0",
+     "rotazione": "0",
+     "operazione": "unisci"
+    },
+    {
+     "forma": "parallelepipedo",
+     "lunghezza": "T",
+     "larghezza": "W",
+     "altezza": "H",
+     "x": "-(L/2-T/2)",
+     "y": "0",
+     "z": "0",
+     "rotazione": "0",
+     "operazione": "unisci"
+    },
+    {
+     "forma": "cilindro",
+     "asse": "z",
+     "diametro": "D",
+     "x": "0",
+     "y": "0",
+     "z": "-1",
+     "rotazione": "0",
+     "operazione": "sottrai",
+     "altezza": "T+2"
+    },
+    {
+     "forma": "cilindro",
+     "asse": "x",
+     "diametro": "D",
+     "x": "L/2-T/2",
+     "y": "0",
+     "z": "(H+T)/2",
+     "rotazione": "0",
+     "operazione": "sottrai",
+     "lunghezza": "T+2"
+    },
+    {
+     "forma": "cilindro",
+     "asse": "x",
+     "diametro": "D",
+     "x": "-(L/2-T/2)",
+     "y": "0",
+     "z": "(H+T)/2",
+     "rotazione": "0",
+     "operazione": "sottrai",
+     "lunghezza": "T+2"
+    }
+   ]
+  },
+  {
+   "id": "scatola_aperta",
+   "categoria": "Contenitori",
+   "nome": "Scatola aperta",
+   "descrizione": "Scatola vuota con fondo e quattro pareti, aperta sopra, con lo stesso spessore su tutti i lati.",
+   "nota": "Aperta è senza coperchio. Per fori e fessure sulle pareti apri il pezzo nel Costruttore.",
+   "parametri": [
+    {
+     "id": "L",
+     "etichetta": "Lunghezza",
+     "valore": 60,
+     "min": 20,
+     "max": 250,
+     "passo": 1
+    },
+    {
+     "id": "W",
+     "etichetta": "Larghezza",
+     "valore": 40,
+     "min": 20,
+     "max": 250,
+     "passo": 1
+    },
+    {
+     "id": "H",
+     "etichetta": "Altezza",
+     "valore": 30,
+     "min": 10,
+     "max": 250,
+     "passo": 1
+    },
+    {
+     "id": "PARETE",
+     "etichetta": "Spessore delle pareti",
+     "valore": 2,
+     "min": 1,
+     "max": 10,
+     "passo": 0.5
+    }
+   ],
+   "vincoli": [
+    {
+     "se": "PARETE*2 + 4 < min(L, W, H)",
+     "msg": "Lo spessore è troppo grande per queste misure."
+    }
+   ],
+   "parti": [
+    {
+     "forma": "parallelepipedo",
+     "lunghezza": "L",
+     "larghezza": "W",
+     "altezza": "H",
+     "x": "0",
+     "y": "0",
+     "z": "0",
+     "rotazione": "0",
+     "operazione": "unisci",
+     "parete": "PARETE",
+     "aperta": "su"
+    }
+   ]
+  },
+  {
+   "id": "distanziale",
+   "categoria": "Ricambi",
+   "nome": "Distanziale / rondella",
+   "descrizione": "Anello con foro passante: distanziale, rondella larga o boccola.",
+   "nota": "",
+   "parametri": [
+    {
+     "id": "D_EXT",
+     "etichetta": "Diametro esterno",
+     "valore": 20,
+     "min": 6,
+     "max": 100,
+     "passo": 1
+    },
+    {
+     "id": "D_INT",
+     "etichetta": "Diametro del foro",
+     "valore": 8,
+     "min": 2,
+     "max": 90,
+     "passo": 0.5
+    },
+    {
+     "id": "H",
+     "etichetta": "Altezza",
+     "valore": 5,
+     "min": 2,
+     "max": 100,
+     "passo": 0.5
+    }
+   ],
+   "vincoli": [
+    {
+     "se": "D_INT < D_EXT - 3",
+     "msg": "Il foro deve essere almeno 3 mm più piccolo del diametro esterno."
+    }
+   ],
+   "parti": [
+    {
+     "forma": "cilindro",
+     "asse": "z",
+     "diametro": "D_EXT",
+     "x": "0",
+     "y": "0",
+     "z": "0",
+     "rotazione": "0",
+     "operazione": "unisci",
+     "altezza": "H"
+    },
+    {
+     "forma": "cilindro",
+     "asse": "z",
+     "diametro": "D_INT",
+     "x": "0",
+     "y": "0",
+     "z": "-1",
+     "rotazione": "0",
+     "operazione": "sottrai",
+     "altezza": "H+2"
+    }
+   ]
+  }
+ ]
+}
