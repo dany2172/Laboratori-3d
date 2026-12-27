@@ -3,7 +3,7 @@
    window.FOG_BOT_URL_DEFAULT = "https://abcd-1234.ngrok-free.app";
    Lasciato vuoto, le pagine cercano il bot sul tuo PC (127.0.0.1:5055).
    In alternativa apri la pagina con ?bot=https://...ngrok-free.app: l'indirizzo viene ricordato dal browser. */
-window.FOG_BOT_URL_DEFAULT = "";
+window.FOG_BOT_URL_DEFAULT = "https://divided-splatter-putdown.ngrok-free.dev";
 (function(){
   var u = "";
   try {
