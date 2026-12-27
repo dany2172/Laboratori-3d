@@ -1218,10 +1218,10 @@ function chiediBot(){
       });
   },500);
 }
-function setBadge(){var t=document.getElementById('tag');t.textContent=BOT?'Collegato al bot (prova locale)':'Senza bot (solo controllo della pagina)';t.classList.toggle('on',BOT)}
+function setBadge(){var t=document.getElementById('tag');t.textContent=BOT?'Collegato al bot':'Non collegato al bot (solo controllo della pagina)';t.classList.toggle('on',BOT)}
 function salute(){
-  var ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){if(ctl)ctl.abort()},1500);
-  fetch(BOT_URL+'/api/salute',ctl?{signal:ctl.signal}:{}).then(function(r){return r.json()}).then(function(j){clearTimeout(to);BOT=!!(j&&j.ok);setBadge();aggiorna(false);if(BOT)caricaPrezzo()}).catch(function(){clearTimeout(to);BOT=false;setBadge()});
+  var ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){if(ctl)ctl.abort()},7000);
+  fetch(BOT_URL+'/api/salute',ctl?{signal:ctl.signal}:{}).then(function(r){return r.json()}).then(function(j){clearTimeout(to);BOT=!!(j&&j.ok);setBadge();aggiorna(false);if(BOT)caricaPrezzo()}).catch(function(){clearTimeout(to);BOT=false;setBadge();if((salute.n=(salute.n||0)+1)<4)setTimeout(salute,4000)});
 }
 /* ---- crediti e generazione ---- */
 var COSTO=null;

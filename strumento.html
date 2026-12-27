@@ -261,14 +261,14 @@ var esc=function(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'
 var BOT_URL=window.FOG_BOT_URL||"http://127.0.0.1:5055",BOT=false,BOT_AI=false,botEsito={sig:'',motivi:[],ver:''},botTimer=null;
 function setBadge(){
   var t=document.getElementById('tag'),l=document.getElementById('ilab');
-  t.textContent=BOT?'Collegato al bot (prova locale)':'Prototipo con esempi';t.classList.toggle('on',BOT);
+  t.textContent=BOT?'Collegato al bot':'Prototipo con esempi';t.classList.toggle('on',BOT);
   l.textContent=(BOT&&BOT_AI)?'letto da Gemini tramite il bot':'interprete di prova, qui andrà Gemini';
 }
 function salute(){
-  var ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){if(ctl)ctl.abort()},1500);
+  var ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){if(ctl)ctl.abort()},7000);
   fetch(BOT_URL+'/api/salute',ctl?{signal:ctl.signal}:{}).then(function(r){return r.json()}).then(function(j){
     clearTimeout(to);BOT=!!(j&&j.ok);BOT_AI=!!(j&&j.ai);setBadge();esito();
-  }).catch(function(){clearTimeout(to);BOT=false;setBadge();});
+  }).catch(function(){clearTimeout(to);BOT=false;setBadge();if((salute.n=(salute.n||0)+1)<4)setTimeout(salute,4000);});
 }
 function verificaBot(k,v,sig){
   clearTimeout(botTimer);
