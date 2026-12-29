@@ -945,6 +945,115 @@
    ]
   },
   {
+   "id": "scatola_divisorio",
+   "categoria": "Contenitori",
+   "nome": "Scatola aperta con divisorio",
+   "descrizione": "Scatola aperta sopra con una parete interna (divisorio) che puoi spostare dove vuoi: in lunghezza, in altezza da terra e di altezza propria.",
+   "nota": "Il divisorio va da una parete laterale all'altra. Alzandolo da terra resta attaccato alle pareti. Per più divisori, o uno in un'altra direzione, apri il pezzo nel Costruttore e aggiungi un blocco.",
+   "parametri": [
+    {
+     "id": "L",
+     "etichetta": "Lunghezza",
+     "valore": 80,
+     "min": 30,
+     "max": 250,
+     "passo": 1
+    },
+    {
+     "id": "W",
+     "etichetta": "Larghezza",
+     "valore": 50,
+     "min": 20,
+     "max": 250,
+     "passo": 1
+    },
+    {
+     "id": "H",
+     "etichetta": "Altezza",
+     "valore": 40,
+     "min": 10,
+     "max": 250,
+     "passo": 1
+    },
+    {
+     "id": "PARETE",
+     "etichetta": "Spessore delle pareti e del divisorio",
+     "valore": 2,
+     "min": 1,
+     "max": 10,
+     "passo": 0.5
+    },
+    {
+     "id": "POS",
+     "etichetta": "Posizione del divisorio (0 = al centro)",
+     "valore": 0,
+     "min": -110,
+     "max": 110,
+     "passo": 1
+    },
+    {
+     "id": "ZDIV",
+     "etichetta": "Divisorio: altezza da terra",
+     "valore": 2,
+     "min": 0,
+     "max": 240,
+     "passo": 0.5
+    },
+    {
+     "id": "HDIV",
+     "etichetta": "Divisorio: altezza",
+     "valore": 38,
+     "min": 3,
+     "max": 247,
+     "passo": 0.5
+    }
+   ],
+   "vincoli": [
+    {
+     "se": "PARETE*2 + 4 < min(L, W, H)",
+     "msg": "Lo spessore è troppo grande per queste misure."
+    },
+    {
+     "se": "abs(POS) <= (L - 2*PARETE)/2 - PARETE/2 - 4",
+     "msg": "Il divisorio è troppo vicino a una parete: spostalo verso il centro."
+    },
+    {
+     "se": "ZDIV >= PARETE",
+     "msg": "Il divisorio non può partire sotto il fondo: l'altezza da terra deve essere almeno lo spessore del fondo."
+    },
+    {
+     "se": "ZDIV + HDIV <= H",
+     "msg": "Il divisorio esce dalla scatola: riduci la sua altezza o abbassalo."
+    }
+   ],
+   "parti": [
+    {
+     "forma": "parallelepipedo",
+     "lunghezza": "L",
+     "larghezza": "W",
+     "altezza": "H",
+     "x": "0",
+     "y": "0",
+     "z": "0",
+     "rotazione": "0",
+     "operazione": "unisci",
+     "parete": "PARETE",
+     "aperta": "su"
+    },
+    {
+     "forma": "parallelepipedo",
+     "lunghezza": "PARETE",
+     "larghezza": "W - 2*PARETE + 0.2",
+     "altezza": "HDIV",
+     "x": "POS",
+     "y": "0",
+     "z": "ZDIV",
+     "rotazione": "0",
+     "operazione": "unisci"
+    }
+   ]
+  },
+  {
    "id": "distanziale",
    "categoria": "Ricambi",
    "nome": "Distanziale / rondella",
