@@ -1222,6 +1222,10 @@ function mostraModo(m){
   document.getElementById('tabCostruisci').setAttribute('aria-selected',m==='costruisci'?'true':'false');
   if(m==='costruisci'&&!f.getAttribute('src'))f.setAttribute('src',f.getAttribute('data-src')+'?v='+Date.now());   /* evita la copia vecchia in cache */
 }
+/* descrizione arrivata dalla home: strumento.html?d=locomotiva -> riempie la casella e interpreta */
+(function(){try{var q=new URLSearchParams(location.search).get('d');
+  if(q&&q.trim()){document.getElementById('txt').value=q.trim().slice(0,400);
+    setTimeout(function(){var b=document.getElementById('interpreta');if(b)b.click()},300)}}catch(e){}})();
 /* apertura diretta di una scheda dalla presentazione: strumento.html#scafi */
 (function(){var h=(location.hash||'').replace('#','');
   var mm=/^modello-([\w-]+)$/.exec(h);

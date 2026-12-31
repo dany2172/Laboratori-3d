@@ -33,6 +33,12 @@ nav{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .eyebrow{font:500 13px var(--m);color:var(--mut)}
 .hero h1{font-size:clamp(32px,6vw,52px);line-height:1.1;font-weight:700;margin:14px 0 18px}
 .hero h1 em{font-style:normal;color:var(--acc)}
+.desc{margin:22px 0 6px;padding:16px;border:1px solid var(--acc);border-radius:10px;background:rgba(95,179,165,.07)}
+.desc label{display:block;font-weight:600;margin-bottom:8px}
+.drow{display:flex;gap:10px}
+.drow input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px;font:inherit;color:inherit;font-size:16px}
+.dsug{margin-top:8px;font-size:14px;color:var(--mut)}
+.dsug a{color:var(--acc)}
 .hero p{font-size:18px;color:var(--mut);max-width:640px}
 .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
 section{margin-top:56px}
@@ -95,9 +101,16 @@ footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);color:v
     <div class="eyebrow">Pezzi su misura per la stampa 3D</div>
     <h1>Scegli un modello. Lo <em>controlliamo</em> prima che tu paghi.</h1>
     <p>Parti da un modello pronto o descrivi il pezzo a parole. Cambi le misure, lo vedi in 3D e il bot lo controlla gratis. Se ti convince, scarichi i file STL e STEP da 20 centesimi.</p>
+    <form class="desc" id="fDesc" action="strumento.html" method="get">
+      <label for="dTxt">Descrivi il pezzo che ti serve</label>
+      <div class="drow">
+        <input type="text" id="dTxt" name="d" autocomplete="off" placeholder="Es.: locomotiva, scatola 60x40x30, staffa a L con foro da 8" maxlength="400">
+        <button class="btn" type="submit">Vai</button>
+      </div>
+      <div class="dsug">Prova: <a href="strumento.html?d=locomotiva%20a%20vapore">locomotiva</a> · <a href="strumento.html?d=barca%20a%20vela">barca a vela</a> · <a href="strumento.html?d=scatola%20aperta%2060x40x30%20con%20parete%202">scatola aperta</a></div>
+    </form>
     <div class="cta">
-      <a class="btn" href="#modelli">Scegli un modello</a>
-      <a class="btn sec" href="strumento.html#descrivi">Descrivi a parole</a>
+      <a class="btn sec" href="#modelli">Oppure scegli un modello pronto</a>
     </div>
   </div>
 
@@ -197,7 +210,15 @@ function disegna(){
   });
 }
 fetch("catalogo.json?v="+Date.now()).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(function(c){CAT=c;disegna()}).catch(function(){document.getElementById("modErr").hidden=false});
+/* casella "Descrivi": se scrivi il nome di un solo modello del catalogo (senza misure) apre quello, altrimenti passa a Gemini */
+(function(){var f=document.getElementById("fDesc");if(!f)return;
+function n(x){return String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+f.addEventListener("submit",function(e){var q=n(document.getElementById("dTxt").value).trim();if(!q||/\d/.test(q)||typeof CAT==="undefined"||!CAT||!CAT.oggetti)return;
+  var ws=q.split(/[^a-z]+/).filter(function(w){return w.length>=5}).map(function(w){return w.slice(0,6)});if(!ws.length)return;
+  var hit=CAT.oggetti.filter(function(o){var t=n(o.nome+" "+o.id);return ws.some(function(w){return t.indexOf(w)>=0})});
+  if(hit.length===1){e.preventDefault();location.href="strumento.html#modello-"+hit[0].id}})})();
 })();
+
 </script>
 </body>
 </html>
