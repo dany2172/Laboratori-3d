@@ -1224,7 +1224,9 @@ function mostraModo(m){
 }
 /* apertura diretta di una scheda dalla presentazione: strumento.html#scafi */
 (function(){var h=(location.hash||'').replace('#','');
-  if({descrivi:1,catalogo:1,costruisci:1,scafi:1,aero:1}[h])mostraModo(h)})();
+  var mm=/^modello-([\w-]+)$/.exec(h);
+  if(mm){var fc0=document.getElementById('fCat');fc0.setAttribute('src',fc0.getAttribute('data-src')+'?scheda='+mm[1]+'&v='+Date.now());mostraModo('catalogo')}
+  else if({descrivi:1,catalogo:1,costruisci:1,scafi:1,aero:1}[h])mostraModo(h)})();
 function inviaAlCostruttore(parti){
   var f=document.getElementById('fCost');
   try{f.contentWindow.postMessage({fog:'carica',parti:parti},'*')}catch(e){}

@@ -189,6 +189,9 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:0;font-weight:600}
           <button class="btn sm" data-add="asolaL">+ Asola</button>
           <button class="btn sm" id="annulla">Annulla</button>
           <button class="btn sm" id="nuovo" title="Toglie tutti i corpi e riparte da zero (Annulla lo rimette)">Nuovo / svuota</button>
+          <button class="btn sm" id="salvaPezzo" title="Salva il pezzo in un file .json sul tuo computer">Salva il pezzo</button>
+          <button class="btn sm" id="apriPezzo" title="Riapri un pezzo salvato (file .json)">Apri un pezzo salvato</button>
+          <input type="file" id="filePezzo" accept=".json,application/json" hidden>
           <button class="btn sm" id="esempio">Esempio</button>
           <button class="btn sm" id="esempioCase">Esempio case</button>
           <select class="btn sm" id="pronti" aria-label="Modelli pronti" style="background:var(--bg);color:inherit;font-family:var(--f-mono)"><option value="">Modelli pronti…</option><option value="tel">Supporto per cellulare</option><option value="tab">Supporto per tablet</option><option value="cas">Casetta con tetto</option></select>
@@ -633,6 +636,22 @@ function minDim(p){
   return Math.min(p.diametro,p.asse==='z'?p.altezza:p.lunghezza);
 }
 /* avvisi: non bloccano, aiutano. Il primo e' quello nato dal caso reale: materiale aggiunto sopra un foro */
+/* un blocco aggiunto che sta tutto dentro il vuoto di un taglio a blocco (senza inclinazioni) e' un divisorio voluto: niente avviso */
+function dentroCavita(t,a){
+  var ok=function(q){return q.forma==='parallelepipedo'&&!q.parete&&!q.rot_x&&!q.rot_y&&!q.rotazione};
+  if(!ok(t)||!ok(a))return false;
+  var A=ingombro([t]),B=ingombro([a]);
+  return !!(A&&B&&B.x0>=A.x0-.01&&B.x1<=A.x1+.01&&B.y0>=A.y0-.01&&B.y1<=A.y1+.01&&B.z0>=A.z0-.01&&B.z1<=A.z1+.01);
+}
+/* il corpo aggiunto dopo copre del tutto la sezione del taglio, guardando lungo un asse? (foro tappato). Se invece e' piu' piccolo del taglio
+   (ruote nei passaruota, mozzo nel cerchio, raggi nel foro) e' un riempimento voluto e non si avvisa. */
+function quotaTaglioCoperta(t,a){
+  var A=ingombro([t]),B=ingombro([a]);if(!A||!B)return 1;
+  function ov(a0,a1,b0,b1){return Math.max(0,Math.min(a1,b1)-Math.max(a0,b0))}
+  var X=A.x1-A.x0,Y=A.y1-A.y0,Z=A.z1-A.z0;if(X<=0||Y<=0||Z<=0)return 1;
+  var cx=ov(A.x0,A.x1,B.x0,B.x1)/X,cy=ov(A.y0,A.y1,B.y0,B.y1)/Y,cz=ov(A.z0,A.z1,B.z0,B.z1)/Z;
+  return Math.max(cx*cy*(cz>0?1:0),cx*cz*(cy>0?1:0),cy*cz*(cx>0?1:0));
+}
 function avvisi(parti,src){
   var out=[],i,j,n=0,visti={},vs={};
   for(i=0;i<parti.length;i++){
@@ -640,7 +659,7 @@ function avvisi(parti,src){
     for(j=i+1;j<parti.length;j++){
       if(parti[j].operazione!=='unisci'||src[j]===src[i])continue;
       var k=src[i]+'-'+src[j];
-      if(!visti[k]&&siToccano(parti[i],parti[j],-.05)){
+      if(!visti[k]&&siToccano(parti[i],parti[j],-.05)&&!dentroCavita(parti[i],parti[j])&&quotaTaglioCoperta(parti[i],parti[j])>=.95){
         visti[k]=1;
         if(n++<4)out.push({m:nomeParte(src,j)+' si sovrappone a '+nomeParte(src,i)+' e lo riempie in parte: è nella lista dopo il taglio. Usa «Tagli in fondo» oppure riduci/sposta il corpo.',src:src[j],ordine:true});
       }
@@ -658,6 +677,20 @@ function avvisi(parti,src){
     } else {
       var a=rad(e.ang),hx=Math.abs(e.l/2*Math.cos(a))+d/2*Math.abs(Math.sin(a)),hy=Math.abs(e.l/2*Math.sin(a))+d/2*Math.abs(Math.cos(a));
       if(Math.abs(e.a)+hx>h.L/2-M||Math.abs(e.b)+hy>h.W/2-M)out.push({m:e.nome+': resta meno di 1,2 mm di materiale verso il bordo del blocco.',src:e.id});
+    }
+  });
+  /* taglio inutile: sta tutto dentro un altro taglio precedente (di solito un divisorio scambiato per un taglio) */
+  var nt=0;
+  parti.forEach(function(q,j){
+    if(nt>=3||q.operazione!=='sottrai'||q.parete>0||q.rot_x||q.rot_y||q.rotazione)return;
+    if(q.forma!=='parallelepipedo'&&q.forma!=='cilindro')return;
+    for(var i2=0;i2<j;i2++){
+      var p0=parti[i2];
+      if(p0.forma!=='parallelepipedo'||p0.operazione!=='sottrai'||p0.parete>0||p0.rot_x||p0.rot_y||p0.rotazione||src[i2]===src[j])continue;
+      var A=ingombro([p0]),B=ingombro([q]);
+      if(A&&B&&B.x0>=A.x0-.01&&B.x1<=A.x1+.01&&B.y0>=A.y0-.01&&B.y1<=A.y1+.01&&B.z0>=A.z0-.01&&B.z1<=A.z1+.01){
+        nt++;out.push({m:nomeParte(src,j)+' è tutto dentro '+nomeParte(src,i2)+': non toglie altro materiale. Se doveva essere un divisorio o una parete, cambia Operazione in «Aggiungi materiale».',src:src[j]});break;
+      }
     }
   });
   parti.forEach(function(p,i){
@@ -1160,6 +1193,14 @@ function disegnaForm(){
     if(e.copie>1)h+=campo('Passo X','px',-100,100,st,e)+campo('Passo Y','py',-100,100,st,e)+campo('Passo Z','pz',-100,100,st,e)+
       '<div class="sides"><button class="btn sm" data-sep="1">Separa le copie in corpi indipendenti</button></div>';
     h+='</div>';
+    h+='<div class="grp"><div class="tit">Specchio e copie in cerchio</div>'+
+      '<div class="sel"><span class="label">piano a</span><input type="number" id="spPiano" value="0" step="1" min="-200" max="200" style="width:70px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:5px 8px;font-family:var(--f-mono);text-align:right"><span class="label">mm</span></div>'+
+      '<div class="sides"><button class="btn sm" data-spec="x">Specchia a destra/sinistra (X)</button><button class="btn sm" data-spec="y">Specchia avanti/dietro (Y)</button></div>'+
+      '<div class="sel"><span class="label">copie in cerchio</span><input type="number" id="polN" value="4" step="1" min="2" max="24" style="width:60px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:5px 8px;font-family:var(--f-mono);text-align:right">'+
+      '<span class="label">centro X</span><input type="number" id="polX" value="0" step="1" style="width:60px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:5px 8px;font-family:var(--f-mono);text-align:right">'+
+      '<span class="label">Y</span><input type="number" id="polY" value="0" step="1" style="width:60px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:5px 8px;font-family:var(--f-mono);text-align:right"></div>'+
+      '<div class="sides"><button class="btn sm" data-pol="1">Crea le copie in cerchio</button></div>'+
+      '<div class="label" style="text-transform:none;letter-spacing:0">Le copie diventano corpi indipendenti: puoi poi modificarli uno per uno. Il cerchio gira attorno all\'asse verticale che passa dal centro scelto.'+(MSG_SPEC?'<br><b style="color:var(--orange)">'+esc(MSG_SPEC)+'</b>':'')+'</div></div>';
     h+='<div class="grp" id="grpDist">'+htmlDist(e)+'</div>';
     var altri=S.el.filter(function(o){return o.tipo==='corpo'&&o.id!==e.id});
     if(altri.length){
@@ -1190,11 +1231,32 @@ function disegnaSomma(E){
   document.getElementById('conta').textContent=S.el.length+' element'+(S.el.length===1?'o':'i');
 }
 var botTimer=null,botMsg={sig:'',txt:'',bad:false,motivi:[]};
+var CAPITO_APERTO=false;
+function descriviParte(p){
+  var f={parallelepipedo:'blocco',cilindro:'cilindro',cuneo:'cuneo',sfera:'sfera',calotta:'cupola',cono:'cono'}[p.forma]||p.forma,m='';
+  if(p.forma==='parallelepipedo'||p.forma==='cuneo')m=fmt(p.lunghezza)+' × '+fmt(p.larghezza)+' × '+fmt(p.altezza)+' mm';
+  else if(p.forma==='sfera')m='Ø '+fmt(p.diametro)+' mm';
+  else if(p.forma==='cono'||p.forma==='calotta')m='Ø '+fmt(p.diametro)+' mm, alto '+fmt(p.altezza)+' mm';
+  else if(p.forma==='cilindro'){var as=p.asse||'z';m='Ø '+fmt(p.diametro)+' × '+fmt(as==='z'?p.altezza:p.lunghezza)+' mm, asse '+as.toUpperCase()}
+  return f+' '+m+(p.parete>0?', guscio '+fmt(p.parete)+' mm':'')+(p.copie>1?', '+p.copie+' copie':'')+' · centro x '+fmt(+p.x||0)+', y '+fmt(+p.y||0)+', base z '+fmt(+p.z||0);
+}
+function riassuntoCapito(E){
+  if(!E||!E.parti||!E.parti.length)return '';
+  var ag=0,tg=0,righe='';
+  E.parti.forEach(function(p,i){
+    var t=p.operazione==='sottrai';if(t)tg+=Math.max(1,p.copie||1);else ag+=Math.max(1,p.copie||1);
+    righe+='<li><b>'+(t?'Toglie':'Aggiunge')+'</b> '+esc(descriviParte(p))+' <span class="label">('+esc(nomeParte(E.src,i))+')</span></li>';
+  });
+  return '<details class="capito"'+(CAPITO_APERTO?' open':'')+' style="margin:12px 0 0"><summary style="cursor:pointer;font-family:var(--f-mono);font-size:12px;color:var(--mut)">Ho capito questo: '+ag+' '+(ag===1?'corpo aggiunto':'corpi aggiunti')+', '+tg+' '+(tg===1?'taglio':'tagli')+' (apri per vedere l\'elenco)</summary>'+
+    '<ul style="margin:8px 0 0;padding-left:18px;font-size:13px;line-height:1.6">'+righe+'</ul>'+
+    '<p class="label" style="margin:8px 0 0;text-transform:none">Controlla che ci sia tutto quello che hai descritto. Se manca una parte aggiungila con «+ Blocco / parete» o riscrivi la frase. Le parti che toglieranno materiale sono arancioni nell\'anteprima.</p></details>';
+}
 function disegnaEsito(){
   var err=ULTIMO.err.concat(botMsg.motivi.map(function(m){return {m:'Bot: '+m}})),avv=ULTIMO.avv,ok=!err.length,h='';
   var conOrdine=avv.some(function(a){return a.ordine});
   h='<div><h2>'+(ok?'Pezzo valido':'Da correggere')+'</h2><ul>'+err.map(function(x){return '<li>'+esc(x.m)+'</li>'}).join('')+avv.map(function(x){return '<li class="w">Attenzione: '+esc(x.m)+'</li>'}).join('')+'</ul>'+
     (ok&&!avv.length?'<p class="botline" style="margin:10px 0 0">Il pezzo rispetta i controlli del generatore.</p>':'')+
+    riassuntoCapito(ULTIMO.E)+
     '<p class="botline'+(botMsg.bad?' bad':'')+'" style="margin:10px 0 0">'+(BOT?(botMsg.txt?'<b>'+esc(botMsg.txt)+'</b>':'Controllo del bot in corso...'):'Bot non collegato: vale il controllo della pagina (stesse regole di FOG CAD).')+'</p></div>'+
     '<div class="act"><button class="btn primary" id="scarica"'+(ok?'':' disabled')+'>Scarica la richiesta (.json)</button><button class="btn" id="copia"'+(ok?'':' disabled')+'>Copia la richiesta</button>'+
     (conOrdine?'<button class="btn" id="tagliFondo">Tagli in fondo</button>':'')+'</div>';
@@ -1360,6 +1422,51 @@ elForm.addEventListener('click',function(ev){
   var b=ev.target.closest('[data-ap]'),e=trova(S.sel);if(!b||!e)return;
   var tg=trova(+elForm.querySelector('[data-s="tgt"]').value);if(!tg)return;
   snap();appoggia(e,tg,b.dataset.ap,parseFloat(document.getElementById('gapIn').value)||0);tutto(false);
+});
+var MSG_SPEC='';
+function nrm(a){a=a%360;if(a>180)a-=360;if(a<=-180)a+=360;return R2(a)}
+function lim(c){c.x=Math.max(-200,Math.min(200,R2(c.x)));c.y=Math.max(-200,Math.min(200,R2(c.y)));c.z=Math.max(-100,Math.min(200,R2(c.z)))}
+/* copia specchiata del corpo e rispetto al piano x=c (asse 'x') o y=c (asse 'y'); null se non si puo' specchiare senza sbagliare la forma */
+function specchiaCorpo(e,asse,c){
+  var n=JSON.parse(JSON.stringify(e));n.id=nuovoId();n.nome=e.nome+' (specchio)';
+  var sw={sinistra:'destra',destra:'sinistra',davanti:'dietro',dietro:'davanti'};
+  if(asse==='x'){
+    n.x=2*c-e.x;n.rot=nrm(-(e.rot||0));n.ry=nrm(-(e.ry||0));n.px=-(e.px||0);
+    if(e.forma==='cuneo'){if(e.rx||e.ry)return null;n.rot=nrm(n.rot+180)}
+    if(n.aperta==='sinistra'||n.aperta==='destra')n.aperta=sw[n.aperta];
+  }else{
+    n.y=2*c-e.y;n.rot=nrm(-(e.rot||0));n.rx=nrm(-(e.rx||0));n.py=-(e.py||0);
+    if(n.aperta==='davanti'||n.aperta==='dietro')n.aperta=sw[n.aperta];
+  }
+  lim(n);return n;
+}
+function copieCerchio(e,n,cx,cy){
+  var out=[],k,f,c,dx,dy,co,si;
+  for(k=1;k<n;k++){
+    f=2*Math.PI*k/n;co=Math.cos(f);si=Math.sin(f);
+    c=JSON.parse(JSON.stringify(e));c.id=nuovoId();c.nome=e.nome+' ('+(k+1)+')';
+    dx=e.x-cx;dy=e.y-cy;c.x=cx+dx*co-dy*si;c.y=cy+dx*si+dy*co;
+    c.px=(e.px||0)*co-(e.py||0)*si;c.py=(e.px||0)*si+(e.py||0)*co;
+    c.rot=nrm((e.rot||0)+360*k/n);lim(c);out.push(c);
+  }
+  return out;
+}
+elForm.addEventListener('click',function(ev){
+  var b=ev.target.closest('[data-spec],[data-pol]'),e=trova(S.sel);if(!b||!e||e.tipo!=='corpo')return;
+  var ra=S.el.filter(function(o){return o.tipo==='corpo'}).length,i=S.el.indexOf(e);
+  MSG_SPEC='';
+  if(b.dataset.spec){
+    var c=parseFloat(document.getElementById('spPiano').value)||0;
+    if(Math.abs(e.x-(b.dataset.spec==='x'?c:e.x))<.01&&Math.abs(e.y-(b.dataset.spec==='y'?c:e.y))<.01&&!(e.px||e.py)){MSG_SPEC='Il corpo sta già sul piano di specchio: sposta il piano o il corpo.';disegnaForm();return}
+    var m=specchiaCorpo(e,b.dataset.spec,c);
+    if(!m){MSG_SPEC='Questo cuneo è inclinato: non lo specchio per non sbagliarlo. Azzera le inclinazioni X/Y oppure crea la copia a mano.';disegnaForm();return}
+    if(S.el.length+1>LIM.max){MSG_SPEC='Troppi corpi: il massimo è '+LIM.max+'.';disegnaForm();return}
+    snap();S.el.splice(i+1,0,m);S.sel=m.id;tutto(false);return;
+  }
+  var n=Math.round(parseFloat(document.getElementById('polN').value)||0),cx=parseFloat(document.getElementById('polX').value)||0,cy=parseFloat(document.getElementById('polY').value)||0;
+  if(n<2||n>24){MSG_SPEC='Scegli da 2 a 24 copie.';disegnaForm();return}
+  if(S.el.length+n-1>LIM.max){MSG_SPEC='Con '+n+' copie si superano i '+LIM.max+' corpi: ne puoi aggiungere al massimo '+(LIM.max-S.el.length)+'.';disegnaForm();return}
+  snap();S.el.splice.apply(S.el,[i+1,0].concat(copieCerchio(e,n,cx,cy)));tutto(false);
 });
 /* ---- distanze modificabili: quanto manca tra il corpo scelto e un altro corpo (o i bordi del blocco), per ogni asse ---- */
 var DAX=['X','Y','Z'],DKEY=['x','y','z'];
@@ -1537,6 +1644,34 @@ document.getElementById('modStacca').addEventListener('click',function(){
   if(!S.modello)return;snap();S.modello=null;S.el.forEach(function(e){delete e.chiave});disegnaModello();tutto(false);
 });
 
+/* salva e riapri un pezzo: stesso formato della «richiesta» (.json) che si scarica dall'esito */
+elV.addEventListener('toggle',function(ev){if(ev.target&&ev.target.classList&&ev.target.classList.contains('capito'))CAPITO_APERTO=ev.target.open},true);
+document.getElementById('salvaPezzo').addEventListener('click',function(){
+  var E=ULTIMO.E;
+  if(!E||!E.parti||!E.parti.length){fraseStato('Non c\'è ancora niente da salvare: aggiungi almeno un corpo.',true);return}
+  var d=new Date(),p2=function(n){return (n<10?'0':'')+n},
+      nome='pezzo_foglab_'+d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+'_'+p2(d.getHours())+p2(d.getMinutes())+'.json';
+  var bl=new Blob([JSON.stringify({tipo:'composto',parametri:{parti:E.parti}},null,2)],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(bl);a.download=nome;document.body.appendChild(a);a.click();a.remove();
+  fraseStato('Pezzo salvato: '+nome+' (cartella Download). Lo riapri con «Apri un pezzo salvato».',false);
+});
+document.getElementById('apriPezzo').addEventListener('click',function(){var i=document.getElementById('filePezzo');i.value='';i.click()});
+document.getElementById('filePezzo').addEventListener('change',function(){
+  var fl=this.files&&this.files[0];if(!fl)return;
+  if(fl.size>2000000){fraseStato('Il file è troppo grande per essere un pezzo salvato.',true);return}
+  var r=new FileReader();
+  r.onload=function(){
+    var j,parti;
+    try{j=JSON.parse(r.result)}catch(e){fraseStato('Il file non è un pezzo salvato valido (non si legge come JSON).',true);return}
+    parti=Array.isArray(j)?j:(j&&j.parametri&&j.parametri.parti)||(j&&j.parti);
+    if(!Array.isArray(parti)||!parti.length||parti.length>80){fraseStato('Nel file non trovo un elenco di corpi da riaprire.',true);return}
+    snap();
+    var saltate=caricaParti(JSON.parse(JSON.stringify(parti)));
+    fraseStato('Pezzo riaperto da '+fl.name+': '+(parti.length-saltate)+' corpi caricati'+(saltate?', '+saltate+' non riconosciuti e saltati':'')+'. «Annulla» riporta il lavoro di prima.',!!saltate);
+  };
+  r.onerror=function(){fraseStato('Non riesco a leggere il file.',true)};
+  r.readAsText(fl);
+});
 var PRONTI={"tel":[{"forma":"cuneo","lunghezza":90,"larghezza":80,"altezza":70,"altezza_2":8,"parete":3,"aperta":"giu","x":0,"y":0,"z":0,"rotazione":0,"operazione":"unisci"},{"forma":"parallelepipedo","lunghezza":6,"larghezza":80,"altezza":16,"x":42,"y":0,"z":0,"rotazione":0,"operazione":"unisci"},{"forma":"parallelepipedo","lunghezza":12,"larghezza":14,"altezza":22,"x":42,"y":0,"z":-1,"rotazione":0,"operazione":"sottrai"}],"tab":[{"forma":"cuneo","lunghezza":140,"larghezza":200,"altezza":120,"altezza_2":10,"parete":3,"aperta":"giu","x":0,"y":0,"z":0,"rotazione":0,"operazione":"unisci"},{"forma":"parallelepipedo","lunghezza":6,"larghezza":200,"altezza":18,"x":67,"y":0,"z":0,"rotazione":0,"operazione":"unisci"},{"forma":"parallelepipedo","lunghezza":12,"larghezza":14,"altezza":26,"x":67,"y":0,"z":-1,"rotazione":0,"operazione":"sottrai"}],"cas":[{"forma":"parallelepipedo","lunghezza":120,"larghezza":100,"altezza":3,"x":0,"y":0,"z":0,"rotazione":0,"operazione":"unisci"},{"forma":"parallelepipedo","lunghezza":70,"larghezza":50,"altezza":40,"x":-10,"y":0,"z":3,"rotazione":0,"operazione":"unisci"},{"forma":"cuneo","lunghezza":38,"larghezza":56,"altezza":18,"altezza_2":0,"x":9,"y":0,"z":43,"rotazione":0,"operazione":"unisci"},{"forma":"cuneo","lunghezza":38,"larghezza":56,"altezza":18,"altezza_2":0,"x":-29,"y":0,"z":43,"rotazione":180,"operazione":"unisci"},{"forma":"parallelepipedo","lunghezza":8,"larghezza":8,"altezza":22,"x":5,"y":10,"z":43,"rotazione":0,"operazione":"unisci"},{"forma":"parallelepipedo","lunghezza":12,"larghezza":8,"altezza":22,"x":-10,"y":-25,"z":3,"rotazione":0,"operazione":"sottrai"},{"forma":"parallelepipedo","lunghezza":10,"larghezza":8,"altezza":10,"x":-28,"y":-25,"z":21,"rotazione":0,"operazione":"sottrai"},{"forma":"parallelepipedo","lunghezza":10,"larghezza":8,"altezza":10,"x":8,"y":-25,"z":21,"rotazione":0,"operazione":"sottrai"},{"forma":"cilindro","asse":"z","diametro":4,"altezza":14,"x":42,"y":-30,"z":3,"rotazione":0,"operazione":"unisci"},{"forma":"sfera","diametro":18,"x":42,"y":-30,"z":14,"rotazione":0,"operazione":"unisci"}]};
 document.getElementById('pronti').addEventListener('change',function(){
   var k=this.value;this.value='';if(!k||!PRONTI[k])return;

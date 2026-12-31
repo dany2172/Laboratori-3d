@@ -65,6 +65,12 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:0;font-weight:600}
 .verdict.ok{box-shadow:none}
 .verdict.no{animation:none;box-shadow:none;border-width:2px}
 .verdict.no .btn.primary{box-shadow:none}
+
+/* colore di ogni categoria (lo stesso della pagina iniziale) */
+.card{border-top:3px solid var(--cc,var(--line))}
+.card .cat{color:var(--cc,var(--mut))}
+.chip[data-cc]{border-color:var(--cc)}
+.chip[data-cc][aria-pressed="true"]{background:var(--cc);border-color:var(--cc);color:#0a0d10}
 </style>
 </head>
 <body>
@@ -236,19 +242,21 @@ function limiti(parti){
   return e.filter(function(x,i,a){return a.indexOf(x)===i});
 }
 
+var COLORI={"Modelli da vetrina":"#5fb3a5","Auto in kit":"#e0904a","Aerei":"#6aa9e9","Mongolfiere":"#e07a8f","Soffitto e lampadari":"#d9c35a","Piastre e staffe":"#a78bdb","Contenitori":"#7bc47f","Ricambi":"#8fa3b8"};
+function colCat(c){return COLORI[c]||"#98a2b0"}
 /* ---------- interfaccia ---------- */
 function iniziali(o){var v={};o.parametri.forEach(function(p){v[p.id]=p.valore});return v}
 function schede(){
   var cats=['Tutti'];CAT.oggetti.forEach(function(o){if(cats.indexOf(o.categoria)<0)cats.push(o.categoria)});
   el('chips').innerHTML='';
   cats.forEach(function(c){
-    var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=c;b.setAttribute('aria-pressed',c===FILTRO?'true':'false');
+    var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=c;if(c!=='Tutti'){b.setAttribute('data-cc','1');b.style.setProperty('--cc',colCat(c))}b.setAttribute('aria-pressed',c===FILTRO?'true':'false');
     b.addEventListener('click',function(){FILTRO=c;schede()});el('chips').appendChild(b);
   });
   var g=el('grid');g.innerHTML='';
   CAT.oggetti.forEach(function(o){
     if(FILTRO!=='Tutti'&&o.categoria!==FILTRO)return;
-    var b=document.createElement('button');b.type='button';b.className='card';b.setAttribute('aria-pressed',SEL&&SEL.id===o.id?'true':'false');
+    var b=document.createElement('button');b.type='button';b.className='card';b.style.setProperty('--cc',colCat(o.categoria));b.setAttribute('aria-pressed',SEL&&SEL.id===o.id?'true':'false');
     b.innerHTML='<canvas aria-hidden="true"></canvas><span class="cat"></span><h3></h3>';
     b.querySelector('.cat').textContent=o.categoria;b.querySelector('h3').textContent=o.nome;
     b.addEventListener('click',function(){scegli(o.id)});
@@ -302,6 +310,7 @@ window.addEventListener('resize',function(){if(CAT){schede();aggiorna()}});
 function avvisa(){try{if(parent!==window)parent.postMessage({fog:'altezza',h:document.documentElement.scrollHeight},'*')}catch(x){}}
 fetch('catalogo.json?v='+Date.now()).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(c){
   CAT=c;schede();
+  try{var q=/[?&]scheda=([\w-]+)/.exec(location.search);if(q&&CAT.oggetti.some(function(o){return o.id===q[1]})){scegli(q[1]);setTimeout(function(){el('det').scrollIntoView({block:'start'})},60)}}catch(x){}
   try{parent.postMessage({fog:'pronto'},'*');if(window.ResizeObserver)new ResizeObserver(avvisa).observe(document.body);avvisa()}catch(x){}
 }).catch(function(e){var t=el('errore');t.hidden=false;t.textContent='Non riesco a caricare il catalogo ('+e.message+'). Ricarica la pagina con Ctrl+F5.'});
 })();

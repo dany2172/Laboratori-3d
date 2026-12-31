@@ -22,7 +22,7 @@
    "categoria": "Modelli da vetrina",
    "nome": "Auto sportiva da vetrina (un pezzo)",
    "descrizione": "Coupé sportiva con muso basso, abitacolo con parabrezza e lunotto, finestrini incisi, fari, scarichi, spoiler e splitter. Quattro ruote con gomma, cerchio a 5 fori e mozzo, già incassate nei passaruota. Pezzo unico, da esposizione.",
-   "nota": "Si stampa in piedi sulle quattro ruote; per l'aderenza usa il brim. Per un'auto con ruote che girano apri il kit «Auto in kit» (scocca, ruota, asse).",
+   "nota": "Si stampa in piedi sulle quattro ruote, che hanno una piccola fascia piatta sul piatto; per l'aderenza usa il brim. Per un'auto con ruote che girano apri il kit «Auto in kit» (scocca, ruota, asse).",
    "parametri": [
     {
      "id": "L",
@@ -499,6 +499,17 @@
      "rotazione": "0",
      "operazione": "unisci",
      "se": "ALA >= 1"
+    },
+    {
+     "forma": "parallelepipedo",
+     "lunghezza": "L + 20",
+     "larghezza": "W + 4*TW",
+     "altezza": "2",
+     "x": "0",
+     "y": "0",
+     "z": "-1.2",
+     "rotazione": "0",
+     "operazione": "sottrai"
     }
    ]
   },
@@ -898,6 +909,400 @@
    ]
   },
   {
+   "id": "barca_vela_vetrina",
+   "categoria": "Modelli da vetrina",
+   "nome": "Barca a vela da vetrina (un pezzo)",
+   "descrizione": "Scafo con prua a punta, tuga, albero, randa e fiocco. Il fondo è piatto e le vele sono pareti sottili appoggiate al ponte: si stampa senza supporti.",
+   "nota": "Stampa a fondo piatto, senza supporti. Le vele sono sottili (2 mm): usa pareti da 2 giri e vai piano. Non galleggia da sola con l'albero alto: per un modello che naviga aggiungi un peso nello scafo.",
+   "parametri": [
+    {
+     "id": "L",
+     "etichetta": "Lunghezza dello scafo",
+     "valore": 120,
+     "min": 70,
+     "max": 230,
+     "passo": 1
+    },
+    {
+     "id": "W",
+     "etichetta": "Larghezza dello scafo",
+     "valore": 34,
+     "min": 20,
+     "max": 80,
+     "passo": 1
+    },
+    {
+     "id": "HH",
+     "etichetta": "Altezza dello scafo",
+     "valore": 14,
+     "min": 8,
+     "max": 40,
+     "passo": 1
+    },
+    {
+     "id": "M",
+     "etichetta": "Altezza dell'albero sopra il ponte",
+     "valore": 90,
+     "min": 30,
+     "max": 170,
+     "passo": 1
+    }
+   ],
+   "vincoli": [
+    {
+     "se": "L > W*2.5",
+     "msg": "Lo scafo è troppo tozzo: allungalo o stringilo."
+    },
+    {
+     "se": "HH + M <= 200",
+     "msg": "La barca è troppo alta: accorcia l'albero."
+    }
+   ],
+   "parti": [
+    {
+     "forma": "parallelepipedo",
+     "lunghezza": "L*0.62",
+     "larghezza": "W",
+     "altezza": "HH",
+     "x": "-L*0.19",
+     "y": "0",
+     "z": "0",
+     "rotazione": "0",
+     "operazione": "unisci"
+    },
+    {
+     "forma": "cuneo",
+     "lunghezza": "L*0.38",
+     "larghezza": "W/2",
+     "altezza": "W/2",
+     "altezza_2": "2",
+     "x": "L/2 - L*0.19",
+     "y": "-W/4",
+     "z": "HH/2 - W/4",
+     "rotazione": "0",
+     "operazione": "unisci",
+     "rot_x": "90"
+    },
+    {
+     "forma": "cuneo",
+     "lunghezza": "L*0.38",
+     "larghezza": "W/2",
+     "altezza": "W/2",
+     "altezza_2": "2",
+     "x": "L/2 - L*0.19",
+     "y": "W/4",
+     "z": "HH/2 - W/4",
+     "rotazione": "0",
+     "operazione": "unisci",
+     "rot_x": "-90"
+    },
+    {
+     "forma": "parallelepipedo",
+     "lunghezza": "L*0.2",
+     "larghezza": "W*0.55",
+     "altezza": "HH*0.5",
+     "x": "-L*0.2",
+     "y": "0",
+     "z": "HH - 0.3",
+     "rotazione": "0",
+     "operazione": "unisci"
+    },
+    {
+     "forma": "cilindro",
+     "asse": "z",
+     "diametro": "3",
+     "x": "L*0.05",
+     "y": "0",
+     "z": "HH - 0.3",
+     "rotazione": "0",
+     "operazione": "unisci",
+     "altezza": "M + 0.3"
+    },
+    {
+     "forma": "cuneo",
+     "lunghezza": "L*0.42",
+     "larghezza": "2",
+     "altezza": "M*0.92",
+     "altezza_2": "0.5",
+     "x": "L*0.05 - L*0.21 + 1",
+     "y": "0",
+     "z": "HH - 0.3",
+     "rotazione": "180",
+     "operazione": "unisci"
+    },
+    {
+     "forma": "cuneo",
+     "lunghezza": "L*0.38",
+     "larghezza": "2",
+     "altezza": "M*0.8",
+     "altezza_2": "0.5",
+     "x": "L*0.05 - 1 + L*0.19",
+     "y": "0",
+     "z": "HH - 0.3",
+     "rotazione": "0",
+     "operazione": "unisci"
+    }
+   ]
+  },
+  {
+   "id": "locomotiva_vetrina",
+   "categoria": "Modelli da vetrina",
+   "nome": "Locomotiva a vapore da vetrina (un pezzo)",
+   "descrizione": "Locomotiva con caldaia, camino, duomo, cabina con tetto e finestrini, parafumo, respingenti e tre ruote motrici per lato con cerchio e mozzo.",
+   "nota": "Si stampa sulle ruote, che hanno una fascia piatta sul piatto; non servono supporti (la caldaia poggia su un basamento). Usa il brim.",
+   "parametri": [
+    {
+     "id": "L",
+     "etichetta": "Lunghezza",
+     "valore": 140,
+     "min": 100,
+     "max": 230,
+     "passo": 1
+    },
+    {
+     "id": "W",
+     "etichetta": "Larghezza del telaio",
+     "valore": 40,
+     "min": 28,
+     "max": 90,
+     "passo": 1
+    },
+    {
+     "id": "WD",
+     "etichetta": "Diametro delle ruote",
+     "valore": 22,
+     "min": 14,
+     "max": 40,
+     "passo": 1
+    }
+   ],
+   "vincoli": [
+    {
+     "se": "L*0.2 > WD + 3",
+     "msg": "Le ruote si toccano: allunga la locomotiva o riduci le ruote."
+    },
+    {
+     "se": "W*0.4 > WD*0.45",
+     "msg": "La caldaia risulta troppo grossa per queste ruote."
+    }
+   ],
+   "parti": [
+    {
+     "forma": "parallelepipedo",
+     "lunghezza": "L",
+     "larghezza": "W",
+     "altezza": "5",
+     "x": "0",
+     "y": "0",
+     "z": "WD*0.35",
+     "rotazione": "0",
+     "operazione": "unisci"
+    },
+    {
+     "forma": "parallelepipedo",
+     "lunghezza": "L*0.68",
+     "larghezza": "(W*0.4)*1.414",
+     "altezza": "((WD*0.35 + 5) + (W*0.4)*0.707 + 3) - (W*0.4)*0.707 - (WD*0.35 + 5) + 0.6",
+     "x": "L*0.09",
+     "y": "0",
+     "z": "(WD*0.35 + 5) - 0.3",
+     "rotazione": "0",
+     "operazione": "unisci"
+    },
+    {
+     "forma": "cilindro",
+     "asse": "x",
+     "diametro": "(W*0.4)*2",
+     "x": "L*0.09",
+     "y": "0",
+     "z": "((WD*0.35 + 5) + (W*0.4)*0.707 + 3)",
+     "rotazione": "0",
+     "operazione": "unisci",
+     "lunghezza": "L*0.68"
+    },
+    {
+     "forma": "parallelepipedo",
+     "lunghezza": "L*0.28",
+     "larghezza": "W*0.96",
+     "altezza": "((WD*0.35 + 5) + (W*0.4)*0.707 + 3) + (W*0.4) - (WD*0.35 + 5) + 4",
+     "x": "-L*0.36",
+     "y": "0",
+     "z": "(WD*0.35 + 5) - 0.3",
+     "rotazione": "0",
+     "operazione": "unisci"
+    },
+    {
+     "forma": "parallelepipedo",
+     "lunghezza": "L*0.32",
+     "larghezza": "W + 2",
+     "altezza": "2",
+     "x": "-L*0.36",
+     "y": "0",
+     "z": "((WD*0.35 + 5) + (W*0.4)*0.707 + 3) + (W*0.4) + 3",
+     "rotazione": "0",
+     "operazione": "unisci"
+    },
+    {
+     "forma": "parallelepipedo",
+     "lunghezza": "L*0.12",
+     "larghezza": "2",
+     "altezza": "(W*0.4)*0.9",
+     "x": "-L*0.36",
+     "y": "W*0.48",
+     "z": "(WD*0.35 + 5) + (W*0.4)*0.7",
+     "rotazione": "0",
+     "operazione": "sottrai",
+     "copie": "2",
+     "passo_y": "-W*0.96"
+    },
+    {
+     "forma": "cilindro",
+     "asse": "z",
+     "diametro": "(W*0.4)*0.5",
+     "x": "L*0.34",
+     "y": "0",
+     "z": "((WD*0.35 + 5) + (W*0.4)*0.707 + 3) + (W*0.4)*0.75",
+     "rotazione": "0",
+     "operazione": "unisci",
+     "altezza": "(W*0.4)*0.9 + 8"
+    },
+    {
+     "forma": "cilindro",
+     "asse": "z",
+     "diametro": "(W*0.4)*0.8",
+     "x": "L*0.34",
+     "y": "0",
+     "z": "((WD*0.35 + 5) + (W*0.4)*0.707 + 3) + (W*0.4)*0.75 + (W*0.4)*0.9 + 6",
+     "rotazione": "0",
+     "operazione": "unisci",
+     "altezza": "2"
+    },
+    {
+     "forma": "sfera",
+     "diametro": "(W*0.4)*0.7",
+     "x": "L*0.03",
+     "y": "0",
+     "z": "((WD*0.35 + 5) + (W*0.4)*0.707 + 3) + (W*0.4)*0.55",
+     "rotazione": "0",
+     "operazione": "unisci"
+    },
+    {
+     "forma": "cuneo",
+     "lunghezza": "L*0.1",
+     "larghezza": "W*0.8",
+     "altezza": "7",
+     "altezza_2": "2",
+     "x": "L/2 + L*0.01",
+     "y": "0",
+     "z": "WD*0.35 - 2",
+     "rotazione": "0",
+     "operazione": "unisci"
+    },
+    {
+     "forma": "cilindro",
+     "asse": "x",
+     "diametro": "4",
+     "x": "L/2 + 1",
+     "y": "W*0.32",
+     "z": "WD*0.35 + 2.5",
+     "rotazione": "0",
+     "operazione": "unisci",
+     "lunghezza": "4",
+     "copie": "2",
+     "passo_y": "-W*0.64"
+    },
+    {
+     "forma": "cilindro",
+     "asse": "y",
+     "diametro": "WD",
+     "x": "-L*0.3",
+     "y": "(W/2 + 1.4)",
+     "z": "WD/2",
+     "rotazione": "0",
+     "operazione": "unisci",
+     "lunghezza": "5.2",
+     "copie": "3",
+     "passo_x": "L*0.2"
+    },
+    {
+     "forma": "cilindro",
+     "asse": "y",
+     "diametro": "WD*0.62",
+     "x": "-L*0.3",
+     "y": "(W/2 + 4)",
+     "z": "WD/2",
+     "rotazione": "0",
+     "operazione": "sottrai",
+     "lunghezza": "2",
+     "copie": "3",
+     "passo_x": "L*0.2"
+    },
+    {
+     "forma": "cilindro",
+     "asse": "y",
+     "diametro": "WD*0.26",
+     "x": "-L*0.3",
+     "y": "(W/2 + 3.2)",
+     "z": "WD/2",
+     "rotazione": "0",
+     "operazione": "unisci",
+     "lunghezza": "2.4",
+     "copie": "3",
+     "passo_x": "L*0.2"
+    },
+    {
+     "forma": "cilindro",
+     "asse": "y",
+     "diametro": "WD",
+     "x": "-L*0.3",
+     "y": "-(W/2 + 1.4)",
+     "z": "WD/2",
+     "rotazione": "0",
+     "operazione": "unisci",
+     "lunghezza": "5.2",
+     "copie": "3",
+     "passo_x": "L*0.2"
+    },
+    {
+     "forma": "cilindro",
+     "asse": "y",
+     "diametro": "WD*0.62",
+     "x": "-L*0.3",
+     "y": "-(W/2 + 4)",
+     "z": "WD/2",
+     "rotazione": "0",
+     "operazione": "sottrai",
+     "lunghezza": "2",
+     "copie": "3",
+     "passo_x": "L*0.2"
+    },
+    {
+     "forma": "cilindro",
+     "asse": "y",
+     "diametro": "WD*0.26",
+     "x": "-L*0.3",
+     "y": "-(W/2 + 3.2)",
+     "z": "WD/2",
+     "rotazione": "0",
+     "operazione": "unisci",
+     "lunghezza": "2.4",
+     "copie": "3",
+     "passo_x": "L*0.2"
+    },
+    {
+     "forma": "parallelepipedo",
+     "lunghezza": "L + 20",
+     "larghezza": "W + 30",
+     "altezza": "2",
+     "x": "0",
+     "y": "0",
+     "z": "-1.2",
+     "rotazione": "0",
+     "operazione": "sottrai"
+    }
+   ]
+  },
+  {
    "id": "auto_kit_scocca",
    "categoria": "Auto in kit",
    "nome": "Auto in kit 1/3: scocca con fori per gli assi",
@@ -932,7 +1337,7 @@
      "id": "TW",
      "etichetta": "Larghezza delle gomme",
      "valore": 9,
-     "min": 7.5,
+     "min": 8.5,
      "max": 22,
      "passo": 0.5
     },
@@ -1202,7 +1607,7 @@
      "id": "WD",
      "etichetta": "Diametro della ruota",
      "valore": 26,
-     "min": 14,
+     "min": 18,
      "max": 50,
      "passo": 1
     },
@@ -1210,7 +1615,7 @@
      "id": "TW",
      "etichetta": "Larghezza della gomma",
      "valore": 9,
-     "min": 7.5,
+     "min": 8.5,
      "max": 22,
      "passo": 0.5
     },
@@ -1219,7 +1624,7 @@
      "etichetta": "Diametro dell'asse",
      "valore": 3,
      "min": 2,
-     "max": 8,
+     "max": 6,
      "passo": 0.5
     },
     {
@@ -1444,7 +1849,7 @@
      "id": "TW",
      "etichetta": "Larghezza della gomma",
      "valore": 9,
-     "min": 7.5,
+     "min": 8.5,
      "max": 22,
      "passo": 0.5
     },
