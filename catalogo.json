@@ -1324,6 +1324,278 @@
    ]
   },
   {
+   "id": "elicottero_vetrina",
+   "categoria": "Modelli da vetrina",
+   "nome": "Elicottero da vetrina (un pezzo)",
+   "descrizione": "Elicottero con cabina tonda e muso a cupola, finestrini incisi, trave di coda con deriva e rotorino, pattini di atterraggio, albero e pale del rotore (2, 4 o 6).",
+   "nota": "Si stampa sui pattini, senza supporti per il corpo. Il trave di coda e le pale del rotore sono sospesi: usa il brim e, se vuoi pale più pulite, aggiungi piccoli supporti solo sotto le pale e sotto la coda.",
+   "parametri": [
+    {
+     "id": "L",
+     "etichetta": "Lunghezza totale",
+     "valore": 130,
+     "min": 90,
+     "max": 220,
+     "passo": 1
+    },
+    {
+     "id": "D",
+     "etichetta": "Diametro della cabina",
+     "valore": 30,
+     "min": 18,
+     "max": 60,
+     "passo": 1
+    },
+    {
+     "id": "R",
+     "etichetta": "Raggio del rotore",
+     "valore": 55,
+     "min": 25,
+     "max": 110,
+     "passo": 1
+    },
+    {
+     "id": "PALE",
+     "etichetta": "Numero di pale (2, 4 o 6)",
+     "valore": 4,
+     "min": 2,
+     "max": 6,
+     "passo": 2
+    }
+   ],
+   "vincoli": [
+    {
+     "se": "L > D*3.6",
+     "msg": "La cabina è troppo grossa per questa lunghezza: allunga l'elicottero o riduci il diametro."
+    },
+    {
+     "se": "R > D*0.8",
+     "msg": "Il rotore è troppo piccolo per la cabina: aumenta il raggio."
+    },
+    {
+     "se": "R*2 < L*1.6",
+     "msg": "Il rotore è più grande dell'elicottero: riduci il raggio o allunga il corpo."
+    },
+    {
+     "se": "0.84*L - D/2 + R <= 245",
+     "msg": "Il pezzo supera i 250 mm: accorcia l'elicottero o riduci il raggio del rotore."
+    }
+   ],
+   "parti": [
+    {
+     "forma": "cilindro",
+     "asse": "x",
+     "diametro": "D",
+     "x": "(L/2 - D/2 - (L*0.32)/2)",
+     "y": "0",
+     "z": "(D/2 + (D*0.3 + 3))",
+     "rotazione": "0",
+     "operazione": "unisci",
+     "lunghezza": "(L*0.32)"
+    },
+    {
+     "forma": "sfera",
+     "diametro": "D",
+     "x": "L/2 - D/2",
+     "y": "0",
+     "z": "(D/2 + (D*0.3 + 3)) - D/2",
+     "rotazione": "0",
+     "operazione": "unisci"
+    },
+    {
+     "forma": "cono",
+     "diametro": "D*0.6",
+     "diametro_alto": "D*0.16",
+     "altezza": "L - D/2 - (L*0.32) + 2",
+     "x": "((L/2 - D/2 - (L*0.32)) + 2 - L/2)/2",
+     "y": "0",
+     "z": "(D/2 + (D*0.3 + 3)) - (L - D/2 - (L*0.32) + 2)/2",
+     "rotazione": "0",
+     "operazione": "unisci",
+     "rot_y": "-90"
+    },
+    {
+     "forma": "parallelepipedo",
+     "lunghezza": "D*0.5",
+     "larghezza": "2",
+     "altezza": "D*0.9",
+     "x": "-L/2 + D*0.25",
+     "y": "0",
+     "z": "(D/2 + (D*0.3 + 3)) - D*0.1",
+     "rotazione": "0",
+     "operazione": "unisci"
+    },
+    {
+     "forma": "cilindro",
+     "asse": "y",
+     "diametro": "D*0.55",
+     "x": "-L/2 + D*0.25",
+     "y": "1.8",
+     "z": "(D/2 + (D*0.3 + 3)) + D*0.45",
+     "rotazione": "0",
+     "operazione": "unisci",
+     "lunghezza": "2"
+    },
+    {
+     "forma": "cilindro",
+     "asse": "x",
+     "diametro": "3",
+     "x": "L*0.04",
+     "y": "D*0.4",
+     "z": "1.5",
+     "rotazione": "0",
+     "operazione": "unisci",
+     "lunghezza": "L*0.5"
+    },
+    {
+     "forma": "cilindro",
+     "asse": "x",
+     "diametro": "3",
+     "x": "L*0.04",
+     "y": "-D*0.4",
+     "z": "1.5",
+     "rotazione": "0",
+     "operazione": "unisci",
+     "lunghezza": "L*0.5"
+    },
+    {
+     "forma": "parallelepipedo",
+     "lunghezza": "3",
+     "larghezza": "3",
+     "altezza": "D*0.2 + (D*0.3 + 3)",
+     "x": "L*0.04 + L*0.16",
+     "y": "D*0.4",
+     "z": "1",
+     "rotazione": "0",
+     "operazione": "unisci"
+    },
+    {
+     "forma": "parallelepipedo",
+     "lunghezza": "3",
+     "larghezza": "3",
+     "altezza": "D*0.2 + (D*0.3 + 3)",
+     "x": "L*0.04 - L*0.16",
+     "y": "D*0.4",
+     "z": "1",
+     "rotazione": "0",
+     "operazione": "unisci"
+    },
+    {
+     "forma": "parallelepipedo",
+     "lunghezza": "3",
+     "larghezza": "3",
+     "altezza": "D*0.2 + (D*0.3 + 3)",
+     "x": "L*0.04 + L*0.16",
+     "y": "-D*0.4",
+     "z": "1",
+     "rotazione": "0",
+     "operazione": "unisci"
+    },
+    {
+     "forma": "parallelepipedo",
+     "lunghezza": "3",
+     "larghezza": "3",
+     "altezza": "D*0.2 + (D*0.3 + 3)",
+     "x": "L*0.04 - L*0.16",
+     "y": "-D*0.4",
+     "z": "1",
+     "rotazione": "0",
+     "operazione": "unisci"
+    },
+    {
+     "forma": "cilindro",
+     "asse": "z",
+     "diametro": "5",
+     "x": "(L/2 - D/2 - (L*0.32)/2)",
+     "y": "0",
+     "z": "(D/2 + (D*0.3 + 3)) + D/2 - 2",
+     "rotazione": "0",
+     "operazione": "unisci",
+     "altezza": "((D/2 + (D*0.3 + 3)) + D/2 + D*0.3) - (D/2 + (D*0.3 + 3)) - D/2 + 2"
+    },
+    {
+     "forma": "cilindro",
+     "asse": "z",
+     "diametro": "9",
+     "x": "(L/2 - D/2 - (L*0.32)/2)",
+     "y": "0",
+     "z": "((D/2 + (D*0.3 + 3)) + D/2 + D*0.3) - 1",
+     "rotazione": "0",
+     "operazione": "unisci",
+     "altezza": "3"
+    },
+    {
+     "forma": "parallelepipedo",
+     "lunghezza": "R*2",
+     "larghezza": "7",
+     "altezza": "2.4",
+     "x": "(L/2 - D/2 - (L*0.32)/2)",
+     "y": "0",
+     "z": "((D/2 + (D*0.3 + 3)) + D/2 + D*0.3) + 1",
+     "rotazione": "0",
+     "operazione": "unisci"
+    },
+    {
+     "forma": "parallelepipedo",
+     "lunghezza": "R*2",
+     "larghezza": "7",
+     "altezza": "2.4",
+     "x": "(L/2 - D/2 - (L*0.32)/2)",
+     "y": "0",
+     "z": "((D/2 + (D*0.3 + 3)) + D/2 + D*0.3) + 1",
+     "rotazione": "90",
+     "operazione": "unisci",
+     "se": "PALE == 4"
+    },
+    {
+     "forma": "parallelepipedo",
+     "lunghezza": "R*2",
+     "larghezza": "7",
+     "altezza": "2.4",
+     "x": "(L/2 - D/2 - (L*0.32)/2)",
+     "y": "0",
+     "z": "((D/2 + (D*0.3 + 3)) + D/2 + D*0.3) + 1",
+     "rotazione": "60",
+     "operazione": "unisci",
+     "se": "PALE == 6"
+    },
+    {
+     "forma": "parallelepipedo",
+     "lunghezza": "R*2",
+     "larghezza": "7",
+     "altezza": "2.4",
+     "x": "(L/2 - D/2 - (L*0.32)/2)",
+     "y": "0",
+     "z": "((D/2 + (D*0.3 + 3)) + D/2 + D*0.3) + 1",
+     "rotazione": "120",
+     "operazione": "unisci",
+     "se": "PALE == 6"
+    },
+    {
+     "forma": "parallelepipedo",
+     "lunghezza": "(L*0.32)*0.6",
+     "larghezza": "2",
+     "altezza": "D*0.28",
+     "x": "(L/2 - D/2 - (L*0.32)/2)",
+     "y": "D/2",
+     "z": "(D/2 + (D*0.3 + 3)) + D*0.05",
+     "rotazione": "0",
+     "operazione": "sottrai"
+    },
+    {
+     "forma": "parallelepipedo",
+     "lunghezza": "(L*0.32)*0.6",
+     "larghezza": "2",
+     "altezza": "D*0.28",
+     "x": "(L/2 - D/2 - (L*0.32)/2)",
+     "y": "-D/2",
+     "z": "(D/2 + (D*0.3 + 3)) + D*0.05",
+     "rotazione": "0",
+     "operazione": "sottrai"
+    }
+   ]
+  },
+  {
    "id": "auto_kit_scocca",
    "categoria": "Auto in kit",
    "nome": "Auto in kit 1/3: scocca con fori per gli assi",
